@@ -29,6 +29,7 @@ import {
   MessageSquare,
   CreditCard,
   MessageCircle,
+  History,
 } from "lucide-react";
 import { BlocoPendencias } from "@/components/dashboard/bloco-pendencias";
 import { BlocoChamadosAtrasados } from "@/components/dashboard/bloco-chamados-atrasados";
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/_authenticated/gestor/")({
 });
 
 type HubPath =
+  | "/gestor/historico-camareiras"
   | "/gestao"
   | "/relatorio-operacoes"
   | "/preventiva"
@@ -103,6 +105,7 @@ const sections: { title: string; items: HubItem[] }[] = [
       { label: "Serviços", description: "Catálogo de serviços e chamados por categoria", to: "/servicos", icon: Wrench, tone: "bg-orange-600" },
       { label: "Chat", description: "Mensagens da equipe", to: "/chat", icon: MessageSquare, tone: "bg-slate-600" },
       { label: "Previsão de Carga", description: "Sinalizador de reforço da limpeza", to: "/gestor/previsao-carga", icon: Gauge, tone: "bg-amber-600" },
+      { label: "Histórico das Camareiras", description: "Recados Recepção × Camareiras e a tela de dias anteriores", to: "/gestor/historico-camareiras", icon: History, tone: "bg-violet-600" },
       { label: "Lavanderia", description: "Operações e conta corrente", to: "/relatorio-operacoes", icon: Shirt, tone: "bg-sky-600" },
       { label: "Tarefas Extras", description: "Cards das áreas comuns: criar e editar", to: "/gestor/tarefas-extras", icon: Sparkles, tone: "bg-fuchsia-600" },
       { label: "Almoxarifado", description: "Estoque e movimentações", to: "/almoxarifado", icon: Package, tone: "bg-violet-600" },
