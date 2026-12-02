@@ -896,6 +896,235 @@ export type Database = {
         }
         Relationships: []
       }
+      disc_ciencias: {
+        Row: {
+          anexo_path: string | null
+          assinado_em: string
+          comunicado_id: string
+          created_at: string
+          funcionario_id: string
+          id: string
+          registrado_por: string | null
+          situacao: string
+          testemunhas: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          anexo_path?: string | null
+          assinado_em?: string
+          comunicado_id: string
+          created_at?: string
+          funcionario_id: string
+          id?: string
+          registrado_por?: string | null
+          situacao?: string
+          testemunhas?: string | null
+          updated_at?: string
+        }
+        Update: {
+          anexo_path?: string | null
+          assinado_em?: string
+          comunicado_id?: string
+          created_at?: string
+          funcionario_id?: string
+          id?: string
+          registrado_por?: string | null
+          situacao?: string
+          testemunhas?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disc_ciencias_comunicado_id_fkey"
+            columns: ["comunicado_id"]
+            isOneToOne: false
+            referencedRelation: "disc_comunicados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disc_ciencias_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disc_comunicados: {
+        Row: {
+          cancelado: boolean
+          created_at: string
+          criado_por: string | null
+          id: string
+          texto: string
+          titulo: string
+          unidade: string
+          updated_at: string
+          vigencia_desde: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelado?: boolean
+          created_at?: string
+          criado_por?: string | null
+          id?: string
+          texto: string
+          titulo: string
+          unidade?: string
+          updated_at?: string
+          vigencia_desde?: string
+        }
+        Update: {
+          cancelado?: boolean
+          created_at?: string
+          criado_por?: string | null
+          id?: string
+          texto?: string
+          titulo?: string
+          unidade?: string
+          updated_at?: string
+          vigencia_desde?: string
+        }
+        Relationships: []
+      }
+      disc_historico: {
+        Row: {
+          acao: string
+          antes: Json | null
+          depois: Json | null
+          em: string
+          id: number
+          por: string | null
+          registro_id: string
+          tabela: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          antes?: Json | null
+          depois?: Json | null
+          em?: string
+          id?: number
+          por?: string | null
+          registro_id: string
+          tabela: string
+        }
+        Update: {
+          acao?: string
+          antes?: Json | null
+          depois?: Json | null
+          em?: string
+          id?: number
+          por?: string | null
+          registro_id?: string
+          tabela?: string
+        }
+        Relationships: []
+      }
+      disc_ocorrencias: {
+        Row: {
+          aconteceu: string
+          anexos: string[]
+          cancelada: boolean
+          ciencia: string
+          comunicado_id: string | null
+          consequencia: string | null
+          created_at: string
+          criado_por: string | null
+          data_fato: string
+          deveria: string
+          dias_suspensao: number | null
+          entregue_em: string | null
+          funcao: string | null
+          funcionario_id: string
+          id: string
+          medida: string
+          motivo_cancelamento: string | null
+          provas: string | null
+          retorno_em: string | null
+          suspensao_inicio: string | null
+          testemunha1: string | null
+          testemunha2: string | null
+          turno: string | null
+          unidade: string
+          updated_at: string
+          via_assinada_path: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aconteceu: string
+          anexos?: string[]
+          cancelada?: boolean
+          ciencia?: string
+          comunicado_id?: string | null
+          consequencia?: string | null
+          created_at?: string
+          criado_por?: string | null
+          data_fato: string
+          deveria: string
+          dias_suspensao?: number | null
+          entregue_em?: string | null
+          funcao?: string | null
+          funcionario_id: string
+          id?: string
+          medida?: string
+          motivo_cancelamento?: string | null
+          provas?: string | null
+          retorno_em?: string | null
+          suspensao_inicio?: string | null
+          testemunha1?: string | null
+          testemunha2?: string | null
+          turno?: string | null
+          unidade: string
+          updated_at?: string
+          via_assinada_path?: string | null
+        }
+        Update: {
+          aconteceu?: string
+          anexos?: string[]
+          cancelada?: boolean
+          ciencia?: string
+          comunicado_id?: string | null
+          consequencia?: string | null
+          created_at?: string
+          criado_por?: string | null
+          data_fato?: string
+          deveria?: string
+          dias_suspensao?: number | null
+          entregue_em?: string | null
+          funcao?: string | null
+          funcionario_id?: string
+          id?: string
+          medida?: string
+          motivo_cancelamento?: string | null
+          provas?: string | null
+          retorno_em?: string | null
+          suspensao_inicio?: string | null
+          testemunha1?: string | null
+          testemunha2?: string | null
+          turno?: string | null
+          unidade?: string
+          updated_at?: string
+          via_assinada_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disc_ocorrencias_comunicado_id_fkey"
+            columns: ["comunicado_id"]
+            isOneToOne: false
+            referencedRelation: "disc_comunicados"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "disc_ocorrencias_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       escala_alteracoes: {
         Row: {
           alterado_em: string
