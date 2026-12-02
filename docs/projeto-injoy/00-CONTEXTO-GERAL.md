@@ -180,6 +180,16 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
   qualquer maneira" se reclamar de Raça/Necessidade especial). Conferir em Reservas no site da FNRH.
   Mudou a edge function: pedir deploy de `dados-recepcao` no Lovable.
 
+- Histórico das Camareiras (0110): Área do Gestor › HISTÓRICO DAS CAMAREIRAS (`/gestor/historico-camareiras`).
+  Abas: **Recados** (`recados_camareiras`, os dois sentidos + recado privado da líder; filtros, lido/não lido,
+  planilha CSV), **Tela das camareiras** (como estava a tela num dia e hora, e cada mudança com quem fez:
+  Sistema/Cloudbeds, Recepção, Camareira ou Gestor) e **Serviços do dia** (`room_housekeeping_history`).
+  A tela vem de `room_housekeeping_log`: gatilho em `room_housekeeping` grava só quando muda um campo que aparece
+  na tela (antes/depois, `auth.uid()` → nome e papel; sem usuário = sistema) + "marco" com a tela inteira às 00:05
+  (cron `historico-camareiras-marco`, e a própria página chama se faltar). Apaga registros com mais de 180 dias.
+  Só gestor/admin lê. Dias antes da 0110 não têm a tela guardada (recados e serviços sim).
+  Regras puras: `src/lib/historico-camareiras.ts` (+ teste).
+
 - Lavanderia: conta corrente de peças por talão Clean Soft, com foto obrigatória e fechamento mensal (0043–0044)
   — ver `03-lavanderia.md`.
 

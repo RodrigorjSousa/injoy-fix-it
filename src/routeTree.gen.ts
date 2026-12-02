@@ -50,6 +50,7 @@ import { Route as AuthenticatedChamadosIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedGestorIndexRouteImport } from './routes/_authenticated/gestor/index'
 import { Route as AuthenticatedGestorEscalaRouteImport } from './routes/_authenticated/gestor/escala'
 import { Route as AuthenticatedGestorFinanceiroRouteImport } from './routes/_authenticated/gestor/financeiro'
+import { Route as AuthenticatedGestorHistoricoCamareirasRouteImport } from './routes/_authenticated/gestor/historico-camareiras'
 import { Route as AuthenticatedGestorPontoRouteImport } from './routes/_authenticated/gestor/ponto'
 import { Route as AuthenticatedGestorPrevisaoCargaRouteImport } from './routes/_authenticated/gestor/previsao-carga'
 import { Route as AuthenticatedGestorQualidadeArrumacaoRouteImport } from './routes/_authenticated/gestor/qualidade-arrumacao'
@@ -292,6 +293,12 @@ const AuthenticatedGestorFinanceiroRoute =
     path: '/financeiro',
     getParentRoute: () => AuthenticatedGestorRouteRoute,
   } as any)
+const AuthenticatedGestorHistoricoCamareirasRoute =
+  AuthenticatedGestorHistoricoCamareirasRouteImport.update({
+    id: '/historico-camareiras',
+    path: '/historico-camareiras',
+    getParentRoute: () => AuthenticatedGestorRouteRoute,
+  } as any)
 const AuthenticatedGestorPontoRoute =
   AuthenticatedGestorPontoRouteImport.update({
     id: '/ponto',
@@ -434,6 +441,7 @@ export interface FileRoutesByFullPath {
   '/chamados/$id': typeof AuthenticatedChamadosIdRoute
   '/gestor/escala': typeof AuthenticatedGestorEscalaRoute
   '/gestor/financeiro': typeof AuthenticatedGestorFinanceiroRoute
+  '/gestor/historico-camareiras': typeof AuthenticatedGestorHistoricoCamareirasRoute
   '/gestor/ponto': typeof AuthenticatedGestorPontoRoute
   '/gestor/previsao-carga': typeof AuthenticatedGestorPrevisaoCargaRoute
   '/gestor/qualidade-arrumacao': typeof AuthenticatedGestorQualidadeArrumacaoRoute
@@ -492,6 +500,7 @@ export interface FileRoutesByTo {
   '/chamados/$id': typeof AuthenticatedChamadosIdRoute
   '/gestor/escala': typeof AuthenticatedGestorEscalaRoute
   '/gestor/financeiro': typeof AuthenticatedGestorFinanceiroRoute
+  '/gestor/historico-camareiras': typeof AuthenticatedGestorHistoricoCamareirasRoute
   '/gestor/ponto': typeof AuthenticatedGestorPontoRoute
   '/gestor/previsao-carga': typeof AuthenticatedGestorPrevisaoCargaRoute
   '/gestor/qualidade-arrumacao': typeof AuthenticatedGestorQualidadeArrumacaoRoute
@@ -554,6 +563,7 @@ export interface FileRoutesById {
   '/_authenticated/chamados/$id': typeof AuthenticatedChamadosIdRoute
   '/_authenticated/gestor/escala': typeof AuthenticatedGestorEscalaRoute
   '/_authenticated/gestor/financeiro': typeof AuthenticatedGestorFinanceiroRoute
+  '/_authenticated/gestor/historico-camareiras': typeof AuthenticatedGestorHistoricoCamareirasRoute
   '/_authenticated/gestor/ponto': typeof AuthenticatedGestorPontoRoute
   '/_authenticated/gestor/previsao-carga': typeof AuthenticatedGestorPrevisaoCargaRoute
   '/_authenticated/gestor/qualidade-arrumacao': typeof AuthenticatedGestorQualidadeArrumacaoRoute
@@ -616,6 +626,7 @@ export interface FileRouteTypes {
     | '/chamados/$id'
     | '/gestor/escala'
     | '/gestor/financeiro'
+    | '/gestor/historico-camareiras'
     | '/gestor/ponto'
     | '/gestor/previsao-carga'
     | '/gestor/qualidade-arrumacao'
@@ -674,6 +685,7 @@ export interface FileRouteTypes {
     | '/chamados/$id'
     | '/gestor/escala'
     | '/gestor/financeiro'
+    | '/gestor/historico-camareiras'
     | '/gestor/ponto'
     | '/gestor/previsao-carga'
     | '/gestor/qualidade-arrumacao'
@@ -735,6 +747,7 @@ export interface FileRouteTypes {
     | '/_authenticated/chamados/$id'
     | '/_authenticated/gestor/escala'
     | '/_authenticated/gestor/financeiro'
+    | '/_authenticated/gestor/historico-camareiras'
     | '/_authenticated/gestor/ponto'
     | '/_authenticated/gestor/previsao-carga'
     | '/_authenticated/gestor/qualidade-arrumacao'
@@ -1063,6 +1076,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGestorFinanceiroRouteImport
       parentRoute: typeof AuthenticatedGestorRouteRoute
     }
+    '/_authenticated/gestor/historico-camareiras': {
+      id: '/_authenticated/gestor/historico-camareiras'
+      path: '/historico-camareiras'
+      fullPath: '/gestor/historico-camareiras'
+      preLoaderRoute: typeof AuthenticatedGestorHistoricoCamareirasRouteImport
+      parentRoute: typeof AuthenticatedGestorRouteRoute
+    }
     '/_authenticated/gestor/ponto': {
       id: '/_authenticated/gestor/ponto'
       path: '/ponto'
@@ -1195,6 +1215,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedGestorRouteRouteChildren {
   AuthenticatedGestorEscalaRoute: typeof AuthenticatedGestorEscalaRoute
   AuthenticatedGestorFinanceiroRoute: typeof AuthenticatedGestorFinanceiroRoute
+  AuthenticatedGestorHistoricoCamareirasRoute: typeof AuthenticatedGestorHistoricoCamareirasRoute
   AuthenticatedGestorPontoRoute: typeof AuthenticatedGestorPontoRoute
   AuthenticatedGestorPrevisaoCargaRoute: typeof AuthenticatedGestorPrevisaoCargaRoute
   AuthenticatedGestorQualidadeArrumacaoRoute: typeof AuthenticatedGestorQualidadeArrumacaoRoute
@@ -1209,6 +1230,8 @@ const AuthenticatedGestorRouteRouteChildren: AuthenticatedGestorRouteRouteChildr
   {
     AuthenticatedGestorEscalaRoute: AuthenticatedGestorEscalaRoute,
     AuthenticatedGestorFinanceiroRoute: AuthenticatedGestorFinanceiroRoute,
+    AuthenticatedGestorHistoricoCamareirasRoute:
+      AuthenticatedGestorHistoricoCamareirasRoute,
     AuthenticatedGestorPontoRoute: AuthenticatedGestorPontoRoute,
     AuthenticatedGestorPrevisaoCargaRoute:
       AuthenticatedGestorPrevisaoCargaRoute,
