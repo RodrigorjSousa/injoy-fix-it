@@ -771,6 +771,13 @@
       "when": 1796223776752,
       "tag": "0109_aplicar_0110_medidas_disciplinares",
       "breakpoints": true
+    },
+    {
+      "idx": 110,
+      "version": "7",
+      "when": 1796224041962,
+      "tag": "0110_aplicar_0111_disciplinar_storage",
+      "breakpoints": true
     }
   ]
 }
