@@ -93,6 +93,13 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
     (total), com as mesmas regras de atrasos e faltas. A 0108 recalculou as avaliações de novembro/2026 com elogio
     (ex.: Vanessa 13/11: -20 em cada setor e R$ 20 só para a Julia) e ligou o nome elogiado quando a observação cita
     o primeiro nome de um único funcionário; meses anteriores ficaram como estavam.
+- **Medidas disciplinares** (`/gestor/disciplinar`, migrações 0110–0111, 02/12/2026): só gestor/admin.
+  Comunicados de procedimento (modelo pronto: comunicação Recepção → Camareiras) com a ciência de cada funcionária,
+  ocorrências com a medida (só registro / advertência / suspensão de 1 a 30 dias, retorno calculado no servidor),
+  sugestão da próxima medida pela escala (advertência → 1 dia → 3 dias → avaliar justa causa), PDFs para imprimir
+  (comunicado com lista de ciência, advertência, suspensão, registro) já preenchidos com nome, CPF, função, unidade,
+  regra, data de ciência e medidas anteriores. Anexos (prints e via assinada) no bucket privado `disciplinar`.
+  Nada se apaga (sem DELETE; cancela com motivo) e toda alteração vai para `disc_historico` (antes/depois, quem, quando).
 - Meta da equipe (0034 + agendamento 0035; a 0033 foi recusada pelo Lovable por inserir dados): +R$ 100 por pessoa quando a nota Geral E a nota do setor do mês ficam na nota mínima (regra do Rodrigo, 02/11/2026; antes, 0039, a Geral não contava): Recepção → Geral + Funcionário; Camareiras/Manutenção → Geral + Limpeza (`avaliarMetaSetores`). A pessoa perde
   as duas bonificações com mais de 3 atrasos (tolerância de 10 min contra a Escala) ou com falta
   sem justificativa.
