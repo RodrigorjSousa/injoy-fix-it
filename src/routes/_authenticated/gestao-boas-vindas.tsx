@@ -177,7 +177,7 @@ function AudienceEditor({ audience }: { audience: BoasVindasAudience }) {
     const { data: userRes } = await supabase.auth.getUser();
     const payload = {
       audience,
-      blocks: blocks as unknown as import("@/integrations/supabase/types").Json,
+      blocks: blocks as unknown as NonNullable<import("@/integrations/supabase/types").Json>,
       updated_by: userRes.user?.id ?? null,
     };
     const { error } = await supabase

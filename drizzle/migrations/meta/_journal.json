@@ -757,6 +757,13 @@
       "when": 1795469701158,
       "tag": "0107_aplicar_0109_lavanderia_preco_unidade_uber",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1796222908992,
+      "tag": "0108_aplicar_0110_historico_tela_camareiras",
+      "breakpoints": true
     }
   ]
 }
