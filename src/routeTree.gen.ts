@@ -48,6 +48,7 @@ import { Route as AuthIndexRouteImport } from './routes/auth.index'
 import { Route as AuthAdminRouteImport } from './routes/auth.admin'
 import { Route as AuthenticatedChamadosIdRouteImport } from './routes/_authenticated/chamados.$id'
 import { Route as AuthenticatedGestorIndexRouteImport } from './routes/_authenticated/gestor/index'
+import { Route as AuthenticatedGestorDisciplinarRouteImport } from './routes/_authenticated/gestor/disciplinar'
 import { Route as AuthenticatedGestorEscalaRouteImport } from './routes/_authenticated/gestor/escala'
 import { Route as AuthenticatedGestorFinanceiroRouteImport } from './routes/_authenticated/gestor/financeiro'
 import { Route as AuthenticatedGestorHistoricoCamareirasRouteImport } from './routes/_authenticated/gestor/historico-camareiras'
@@ -281,6 +282,12 @@ const AuthenticatedGestorIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedGestorRouteRoute,
   } as any)
+const AuthenticatedGestorDisciplinarRoute =
+  AuthenticatedGestorDisciplinarRouteImport.update({
+    id: '/disciplinar',
+    path: '/disciplinar',
+    getParentRoute: () => AuthenticatedGestorRouteRoute,
+  } as any)
 const AuthenticatedGestorEscalaRoute =
   AuthenticatedGestorEscalaRouteImport.update({
     id: '/escala',
@@ -439,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/auth/admin': typeof AuthAdminRoute
   '/auth/': typeof AuthIndexRoute
   '/chamados/$id': typeof AuthenticatedChamadosIdRoute
+  '/gestor/disciplinar': typeof AuthenticatedGestorDisciplinarRoute
   '/gestor/escala': typeof AuthenticatedGestorEscalaRoute
   '/gestor/financeiro': typeof AuthenticatedGestorFinanceiroRoute
   '/gestor/historico-camareiras': typeof AuthenticatedGestorHistoricoCamareirasRoute
@@ -498,6 +506,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthIndexRoute
   '/chamados/$id': typeof AuthenticatedChamadosIdRoute
+  '/gestor/disciplinar': typeof AuthenticatedGestorDisciplinarRoute
   '/gestor/escala': typeof AuthenticatedGestorEscalaRoute
   '/gestor/financeiro': typeof AuthenticatedGestorFinanceiroRoute
   '/gestor/historico-camareiras': typeof AuthenticatedGestorHistoricoCamareirasRoute
@@ -561,6 +570,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/auth/': typeof AuthIndexRoute
   '/_authenticated/chamados/$id': typeof AuthenticatedChamadosIdRoute
+  '/_authenticated/gestor/disciplinar': typeof AuthenticatedGestorDisciplinarRoute
   '/_authenticated/gestor/escala': typeof AuthenticatedGestorEscalaRoute
   '/_authenticated/gestor/financeiro': typeof AuthenticatedGestorFinanceiroRoute
   '/_authenticated/gestor/historico-camareiras': typeof AuthenticatedGestorHistoricoCamareirasRoute
@@ -624,6 +634,7 @@ export interface FileRouteTypes {
     | '/auth/admin'
     | '/auth/'
     | '/chamados/$id'
+    | '/gestor/disciplinar'
     | '/gestor/escala'
     | '/gestor/financeiro'
     | '/gestor/historico-camareiras'
@@ -683,6 +694,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/chamados/$id'
+    | '/gestor/disciplinar'
     | '/gestor/escala'
     | '/gestor/financeiro'
     | '/gestor/historico-camareiras'
@@ -745,6 +757,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/auth/'
     | '/_authenticated/chamados/$id'
+    | '/_authenticated/gestor/disciplinar'
     | '/_authenticated/gestor/escala'
     | '/_authenticated/gestor/financeiro'
     | '/_authenticated/gestor/historico-camareiras'
@@ -1062,6 +1075,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGestorIndexRouteImport
       parentRoute: typeof AuthenticatedGestorRouteRoute
     }
+    '/_authenticated/gestor/disciplinar': {
+      id: '/_authenticated/gestor/disciplinar'
+      path: '/disciplinar'
+      fullPath: '/gestor/disciplinar'
+      preLoaderRoute: typeof AuthenticatedGestorDisciplinarRouteImport
+      parentRoute: typeof AuthenticatedGestorRouteRoute
+    }
     '/_authenticated/gestor/escala': {
       id: '/_authenticated/gestor/escala'
       path: '/escala'
@@ -1213,6 +1233,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedGestorRouteRouteChildren {
+  AuthenticatedGestorDisciplinarRoute: typeof AuthenticatedGestorDisciplinarRoute
   AuthenticatedGestorEscalaRoute: typeof AuthenticatedGestorEscalaRoute
   AuthenticatedGestorFinanceiroRoute: typeof AuthenticatedGestorFinanceiroRoute
   AuthenticatedGestorHistoricoCamareirasRoute: typeof AuthenticatedGestorHistoricoCamareirasRoute
@@ -1228,6 +1249,7 @@ interface AuthenticatedGestorRouteRouteChildren {
 
 const AuthenticatedGestorRouteRouteChildren: AuthenticatedGestorRouteRouteChildren =
   {
+    AuthenticatedGestorDisciplinarRoute: AuthenticatedGestorDisciplinarRoute,
     AuthenticatedGestorEscalaRoute: AuthenticatedGestorEscalaRoute,
     AuthenticatedGestorFinanceiroRoute: AuthenticatedGestorFinanceiroRoute,
     AuthenticatedGestorHistoricoCamareirasRoute:

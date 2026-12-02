@@ -24,6 +24,7 @@ import {
   TabletSmartphone,
   Sparkles,
   ConciergeBell,
+  Gavel,
   Cog,
   LayoutGrid,
   MessageSquare,
@@ -73,6 +74,7 @@ type HubPath =
   | "/relatorios-turno"
   | "/gestor/previsao-carga"
   | "/gestor/ponto"
+  | "/gestor/disciplinar"
   | "/gestor/totem"
   | "/gestor/tarefas-extras"
   | "/recepcao"
@@ -125,6 +127,7 @@ const sections: { title: string; items: HubItem[] }[] = [
       { label: "Ponto Facial", description: "Batidas no app, pendências e relatório x escala", to: "/gestor/ponto", icon: Fingerprint, tone: "bg-rose-600" },
       { label: "Controle de Ponto", description: "Pontomais (ponto oficial)", to: "/controle-ponto", icon: Clock, tone: "bg-orange-600" },
       { label: "Bonificação", description: "Avaliações e valores", to: "/bonificacao", icon: Trophy, tone: "bg-emerald-600" },
+      { label: "Medidas disciplinares", description: "Comunicados, ocorrências, advertências e suspensões", to: "/gestor/disciplinar", icon: Gavel, tone: "bg-slate-800" },
     ],
   },
   {
