@@ -3,6 +3,7 @@
 // a mesma página de código, e sem acento sai igual em todas.
 
 import type { Comprovante } from "@/lib/totem.functions";
+import { LOGO_ESCPOS_B64 } from "./logo-escpos";
 
 const ESC = 0x1b;
 const GS = 0x1d;
@@ -21,6 +22,7 @@ export type TextosComprovante = {
   wifi: string;
   rede: string;
   senhaWifi: string;
+  wifiQr: string;
   pagamento: string;
   ajuda: string;
   obrigado: string;
@@ -57,6 +59,19 @@ export function quebrar(texto: string, largura = LARGURA): string[] {
     linhas.push(atual);
   }
   return linhas;
+}
+
+/** Texto do QR Code de Wi-Fi (padrão lido pela câmera do Android e do iPhone). */
+export function textoQrWifi(rede: string, senha: string | null): string {
+  const esc = (v: string) => v.replace(/([\\;,:"])/g, "\\$1");
+  return senha ? `WIFI:T:WPA;S:${esc(rede)};P:${esc(senha)};;` : `WIFI:T:nopass;S:${esc(rede)};;`;
+}
+
+function deBase64(b64: string): number[] {
+  const bin = atob(b64);
+  const out: number[] = new Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
 class Bytes {
@@ -97,6 +112,25 @@ class Bytes {
     }
     return this.linha(r + " ".repeat(LARGURA - r.length - v.length) + v);
   }
+  /** Imagem já pronta em ESC/POS (GS v 0). */
+  imagem(cmds: number[]) {
+    for (const x of cmds) this.partes.push(x);
+    return this;
+  }
+  /** QR Code nativo da impressora (GS ( k, modelo 2). */
+  qr(dados: string, modulo = 6) {
+    const d: number[] = [];
+    for (const ch of dados) {
+      const c = ch.charCodeAt(0);
+      d.push(c < 0x80 ? c : 0x3f);
+    }
+    const n = d.length + 3;
+    this.cmd(GS, 0x28, 0x6b, 4, 0, 0x31, 0x41, 0x32, 0x00); // modelo 2
+    this.cmd(GS, 0x28, 0x6b, 3, 0, 0x31, 0x43, modulo); // tamanho do módulo
+    this.cmd(GS, 0x28, 0x6b, 3, 0, 0x31, 0x45, 0x31); // correção de erro M
+    this.cmd(GS, 0x28, 0x6b, n & 0xff, n >> 8, 0x31, 0x50, 0x30, ...d); // dados
+    return this.cmd(GS, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30); // imprime
+  }
   pronto(): Uint8Array {
     return Uint8Array.from(this.partes);
   }
@@ -109,7 +143,7 @@ export function montarEscPos(
 ): Uint8Array {
   const b = new Bytes();
   b.cmd(ESC, 0x40); // inicializa
-  b.centro().negrito(true).tamanho(2, 2).linha("IN.JOY").tamanho(1, 1).negrito(false);
+  b.centro().imagem(deBase64(LOGO_ESCPOS_B64)).linha();
   b.linha(c.unidade);
   b.linha();
   b.negrito(true).linha(c.tipo === "checkin" ? t.checkin : t.checkout).negrito(false);
@@ -136,6 +170,9 @@ export function montarEscPos(
     b.separador().negrito(true).linha(t.wifi).negrito(false);
     b.par(t.rede, c.wifiRede);
     if (c.wifiSenha) b.par(t.senhaWifi, c.wifiSenha);
+    b.centro().linha().qr(textoQrWifi(c.wifiRede, c.wifiSenha)).linha();
+    for (const l of quebrar(t.wifiQr)) b.linha(l);
+    b.esquerda();
   }
 
   if (c.pagamento) {
