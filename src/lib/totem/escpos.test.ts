@@ -73,6 +73,21 @@ describe("comprovante ESC/POS", () => {
     expect(t).not.toContain("DOOR CODE");
   });
 
+  it("imprime só a direção do quarto do hóspede", () => {
+    const um = String.fromCharCode(...montarEscPos({ ...comprovante, quartos: ["APT 109"] }, TEXTOS.pt.rc, fmt));
+    expect(um).toContain("Como chegar: Escada atras da recepcao");
+    expect(um).not.toContain("cozinha");
+    const en = String.fromCharCode(...montarEscPos({ ...comprovante, quartos: ["APT SUP 005"] }, TEXTOS.en.rc, fmt));
+    expect(en).toContain("How to get there: Behind the kitchen");
+    const dois = String.fromCharCode(...montarEscPos({ ...comprovante, quartos: ["APT 301", "APT 113"] }, TEXTOS.pt.rc, fmt));
+    expect(dois).toContain("Como chegar (APT 301): No final do corredor da");
+    expect(dois).toContain("Como chegar (APT 113): Atras da cozinha");
+    const sem = String.fromCharCode(...montarEscPos({ ...comprovante, quartos: ["APT 001"] }, TEXTOS.pt.rc, fmt));
+    expect(sem).not.toContain("Como chegar");
+    const ipa = String.fromCharCode(...montarEscPos({ ...comprovante, unidade: "Ipanema", quartos: ["109"] }, TEXTOS.pt.rc, fmt));
+    expect(ipa).not.toContain("Como chegar");
+  });
+
   it("utilitários", () => {
     expect(ascii("Ação — “ok”…")).toBe('Acao - "ok"...');
     expect(quebrar("a ".repeat(30).trim(), 10).every((l) => l.length <= 10)).toBe(true);

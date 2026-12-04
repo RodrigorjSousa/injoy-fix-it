@@ -4,6 +4,7 @@
 
 import type { Comprovante } from "@/lib/totem.functions";
 import { LOGO_ESCPOS_B64 } from "./logo-escpos";
+import { direcaoDoQuarto, type Direcao } from "./direcoes";
 
 const ESC = 0x1b;
 const GS = 0x1d;
@@ -23,6 +24,8 @@ export type TextosComprovante = {
   rede: string;
   senhaWifi: string;
   wifiQr: string;
+  comoChegar: string;
+  direcoes: Record<Direcao, string>;
   pagamento: string;
   ajuda: string;
   obrigado: string;
@@ -151,6 +154,13 @@ export function montarEscPos(
   b.esquerda().separador();
   b.par(t.hospede, c.hospede);
   b.par(t.quarto, c.quartos.join(", "));
+  if (c.tipo === "checkin") {
+    // Só a direção do(s) quarto(s) do hóspede; com quartos em lugares diferentes, uma linha por quarto.
+    const dirs = c.quartos.map((q) => ({ q, d: direcaoDoQuarto(c.unidade, q) })).filter((x) => x.d) as { q: string; d: Direcao }[];
+    const distintas = new Set(dirs.map((x) => x.d));
+    if (distintas.size === 1) for (const l of quebrar(`${t.comoChegar}: ${t.direcoes[dirs[0].d]}`)) b.linha(l);
+    else for (const x of dirs) for (const l of quebrar(`${t.comoChegar} (${x.q}): ${t.direcoes[x.d]}`)) b.linha(l);
+  }
 
   if (c.senha) {
     b.separador().centro();
