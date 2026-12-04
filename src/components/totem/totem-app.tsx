@@ -254,17 +254,22 @@ export function TotemApp({ api = API_SERVIDOR }: { api?: TotemApi } = {}) {
         setTela({ t: "inicio" });
       })
       .catch((e) => tratarErro(e));
-    // Revalida o aparelho a cada 10 min (desconectar no painel do gestor tem efeito rápido).
+  }, [api, tratarErro]);
+
+  // Relê as regras do totem a cada 10 min (impressora, voz, desconectar no painel do
+  // gestor...). Depende do token, então vale também para o tablet que acabou de parear.
+  useEffect(() => {
+    if (!token) return;
     const iv = window.setInterval(() => {
       api
-        .info(salvo)
+        .info(token)
         .then(setInfo)
         .catch((e) => {
           if (mensagemDe(e).includes("TOTEM_NAO_AUTORIZADO")) tratarErro(e);
         });
     }, 10 * 60_000);
     return () => window.clearInterval(iv);
-  }, [api, tratarErro]);
+  }, [api, token, tratarErro]);
 
   const irInicio = useCallback(() => {
     setTela((atual) => (atual.t === "parear" || atual.t === "carregando" ? atual : { t: "inicio" }));
