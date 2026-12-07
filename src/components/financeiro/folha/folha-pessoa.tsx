@@ -101,7 +101,7 @@ function detalhe(l: LinhaFolha, campo: Campo, uteis: number, descanso: number, c
     case "descontoFaltas":
       if (banco) return "Vai para o banco de horas";
       return cfg.descontar_debitos
-        ? `${fmtHoras(l.horas.debito)} de faltas/atrasos × ${hora}`
+        ? `${fmtHoras(l.horas.debito)} de faltas/atrasos × ${hora}${l.horas.compensado ? ` (${fmtHoras(l.horas.compensado)} já compensados nas extras do mês)` : ""}`
         : `Desligado em Tabela e regras${l.horas.debito ? ` (${fmtHoras(l.horas.debito)} no ponto)` : ""}`;
   }
 }

@@ -185,8 +185,9 @@ export function FolhaConfigDialog({
             <span>
               <b>Descontar faltas e atrasos do ponto</b>
               <span className="block text-[11px] text-muted-foreground">
-                Só para quem está em "pagar na folha". Deixe desligado enquanto alguém ainda não
-                bate o ponto pelo app, para não descontar dia sem registro.
+                Só para quem está em "pagar na folha". Antes, o débito do mês é abatido das horas
+                extras 50% (atraso compensado); só o que sobrar é descontado. Quem não bateu ponto
+                pelo app no mês não tem desconto.
               </span>
             </span>
           </label>

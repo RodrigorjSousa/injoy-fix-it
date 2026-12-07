@@ -140,6 +140,21 @@ sequência de NSR); a pousada tem **e-CNPJ A1**.
   (-22.980758, -43.204902), em `private.ponto_endereco_unidade()` e copiados para `ponto_config`.
   Se a conferência prévia falhar por função ausente ou rede, o app segue e o servidor confere.
 
+- 07/12/2026 (branch `feat/ponto-compensacao-grafico`, migração 0112):
+  - **Feriado em dia de trabalho = 100%** para quem não é 12x36 (5x2, 6x1); não ir no feriado não é
+    falta. Era o motivo da folha de novembro do Flávio (02/11 e 20/11 escalados como trabalho
+    contavam como dia normal). Tipo de escala por `ponto_tipos_escala()` (gestor vê todos;
+    funcionário só o seu); sem ele, regra antiga por setor (só manutenção).
+  - **Compensação**: atraso coberto ficando depois no mesmo dia não gera débito (chip "Atraso
+    compensado"); o excedente é extra. No modo "Paga extra", o débito do mês é abatido das extras
+    50% (horário, depois folga; 100% não compensa) e o resto é **descontado na folha**; nada vai
+    para o banco nesse modo (`compensarMes`). A 0112 liga `fin_folha_config.descontar_debitos`; a
+    folha não desconta de quem não bateu ponto pelo app no mês.
+  - **Gráficos**: pizza "Minhas horas" (cumpridas, faltando, extras e saldo no meio) na tela do
+    ponto do funcionário e no espelho; no gestor (Banco de horas) pizza da equipe, barras de saldo
+    do mês por pessoa (como o Pontomais, clique abre a pessoa) e pizza no detalhe. Cores azul
+    (sobra) × rosa (falta), conferidas para daltonismo.
+
 ## Ideias e pendências
 - Ponto oficial (substituir o Pontomais): levantamento feito em 07/10/2026 (REP-P, Portaria 671).
   Rodrigo ainda decide; faltam as respostas sobre CNPJ das unidades, nº de CLT, e-CNPJ e 12x36.

@@ -93,7 +93,7 @@ const pontoFixo = (modo: "pagamento" | "banco"): PontoPessoaFolha => ({
       classe: "normal",
       extra50: 0,
       extra100: 0,
-      debito: 60,
+      debito: 0,
       noturnoReduzido: 0,
     },
   ],
@@ -184,13 +184,65 @@ describe("calcularFolha — fixo pagando extras na folha", () => {
     expect(f.valores.bonusGrupo).toBe(100);
     expect(f.valores.bonusInd).toBe(40);
   });
-  it("não desconta faltas por padrão; desconta quando ligado", () => {
-    expect(f.valores.descontoFaltas).toBe(0);
-    const r2 = calcularFolha({
+  it("débito do mês: compensa nas extras 50% e desconta o resto", () => {
+    const comDebito = (debito: number, cfg = CONFIG_FOLHA_PADRAO) =>
+      calcularFolha({
+        ...base,
+        config: cfg,
+        ponto: [
+          {
+            ...pontoFixo("pagamento"),
+            dias: [
+              ...pontoFixo("pagamento").dias,
+              {
+                data: "2026-11-10",
+                classe: "normal",
+                extra50: 0,
+                extra100: 0,
+                debito,
+                noturnoReduzido: 0,
+              },
+            ],
+          },
+        ],
+      }).linhas.find((l) => l.colaborador.id === "c-fixo")!;
+    // 20 min de débito somem nas 30 min de extra de horário
+    const a = comDebito(20);
+    expect(a.horas).toMatchObject({ compensado: 20, debito: 0, he50Horario: 10, he50Folga: 60 });
+    expect(a.valores.descontoFaltas).toBe(0);
+    // 120 min: 30 do horário + 60 da folga compensam; 30 min descontados (0,5 h × 10)
+    const b = comDebito(120);
+    expect(b.horas).toMatchObject({ compensado: 90, debito: 30, he50Horario: 0, he50Folga: 0 });
+    expect(b.valores.descontoFaltas).toBe(5);
+    expect(b.valores.he100).toBe(40); // 100% não compensa
+    // regra desligada: não desconta
+    expect(
+      comDebito(120, { ...CONFIG_FOLHA_PADRAO, descontar_debitos: false }).valores.descontoFaltas,
+    ).toBe(0);
+  });
+  it("quem não bate ponto pelo app não tem desconto", () => {
+    const f = calcularFolha({
       ...base,
-      config: { ...CONFIG_FOLHA_PADRAO, descontar_debitos: true },
-    });
-    expect(r2.linhas.find((l) => l.colaborador.id === "c-fixo")!.valores.descontoFaltas).toBe(10);
+      ponto: [
+        {
+          colaborador_id: "c-fixo",
+          modo: "pagamento",
+          dias: [
+            {
+              data: "2026-11-10",
+              classe: "falta",
+              extra50: 0,
+              extra100: 0,
+              debito: 480,
+              noturnoReduzido: 0,
+              trabalhou: false,
+            },
+          ],
+        },
+      ],
+    }).linhas.find((l) => l.colaborador.id === "c-fixo")!;
+    expect(f.valores.descontoFaltas).toBe(0);
+    expect(f.avisos.some((a) => /Sem ponto no app/.test(a))).toBe(true);
   });
   it("total = soma dos itens", () => {
     expect(f.total).toBe(2200 + 30 + 385 + 40 + 100 + 40 + 15 + 7.5 + 3.5 + 20.09);

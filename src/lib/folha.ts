@@ -47,7 +47,7 @@ export const CONFIG_FOLHA_PADRAO: FolhaConfig = {
   ],
   divisor_padrao: DIVISOR_PADRAO,
   dsr_extras: true,
-  descontar_debitos: false,
+  descontar_debitos: true,
   dia_pagamento: 5,
 };
 
@@ -218,6 +218,8 @@ export type LinhaFolha = {
     debito: number;
     /** Extras que ficaram no banco de horas (modo banco). */
     noBanco: number;
+    /** Débito abatido das extras 50% do mês (compensação no modo "Paga extra"). */
+    compensado: number;
   };
   /** Horas calculadas pelo ponto/escala, antes do que o gestor digitou. */
   horasCalculadas: Record<CampoHora, number>;
@@ -437,6 +439,7 @@ export function calcularFolha(input: {
       noturno: 0,
       debito: 0,
       noBanco: 0,
+      compensado: 0,
     };
     const comBatida = new Set<string>();
     for (const d of ponto?.dias ?? []) {
@@ -509,6 +512,20 @@ export function calcularFolha(input: {
       h.noBanco = h.he100 + h.he50Folga + h.he50Horario;
       h.he100 = h.he50Folga = h.he50Horario = 0;
       h.debito = 0; // débito também vai para o banco
+    } else if (fixo && h.debito > 0) {
+      // Compensação do mês: o débito é abatido primeiro das extras de horário, depois das de folga.
+      // Extras 100% (domingo/feriado) não compensam.
+      const deHorario = Math.min(h.debito, h.he50Horario);
+      const deFolga = Math.min(h.debito - deHorario, h.he50Folga);
+      h.he50Horario -= deHorario;
+      h.he50Folga -= deFolga;
+      h.compensado = deHorario + deFolga;
+      h.debito -= h.compensado;
+      // Só desconta de quem bateu o ponto pelo app no mês (quem não usa o app não tem como ter débito).
+      if (h.debito > 0 && !comBatida.size) {
+        avisos.push("Sem ponto no app neste mês: faltas e atrasos não foram descontados.");
+        h.debito = 0;
+      }
     }
 
     const divisor = num(cfg.divisor, 0) > 0 ? Number(cfg.divisor) : config.divisor_padrao;

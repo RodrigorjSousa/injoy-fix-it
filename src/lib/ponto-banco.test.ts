@@ -294,14 +294,18 @@ describe("resumirBanco", () => {
     expect(p.dias).toHaveLength(3);
   });
 
-  it("sem configuração: paga extra, só débitos vão ao banco", () => {
+  it("sem configuração: paga extra; débito compensa nas extras do mês e nada vai ao banco", () => {
     const [p] = resumirBanco(linhas, [], [], { inicio: "2026-10-01", fim: "2026-10-31" });
     expect(p).toMatchObject({
       configurado: false,
       modo: "pagamento",
       extra50: 60,
       extra100: 120,
-      saldoFinal: -60,
+      debito: 60,
+      compensado: 60,
+      extra50Pagar: 0,
+      debitoDescontar: 0,
+      saldoFinal: 0,
     });
   });
 });
@@ -426,5 +430,87 @@ describe("alertas e abono", () => {
       abonos: 1,
       faltas: 0,
     });
+  });
+});
+
+describe("compensação e feriado em dia de trabalho (07/12/2026)", () => {
+  it("atrasou 20 min e saiu 20 min depois: não deve nada", () => {
+    const r = calcularDia(
+      dia({
+        data: "2026-10-07",
+        entrada_real: iso("2026-10-07", "08:20"),
+        saida_real: iso("2026-10-07", "17:20"),
+      }),
+    );
+    expect(r).toMatchObject({ classe: "normal", extra50: 0, debito: 0, atrasoCompensado: 20 });
+  });
+  it("atrasou 20 min e saiu 50 min depois: 30 min de extra", () => {
+    const r = calcularDia(
+      dia({
+        data: "2026-10-07",
+        entrada_real: iso("2026-10-07", "08:20"),
+        saida_real: iso("2026-10-07", "17:50"),
+        minutos_trabalhados: 510,
+      }),
+    );
+    expect(r).toMatchObject({ extra50: 30, debito: 0, atrasoCompensado: 20 });
+  });
+  it("atrasou 20 min e não compensou: 20 min de débito", () => {
+    const r = calcularDia(
+      dia({
+        data: "2026-10-07",
+        entrada_real: iso("2026-10-07", "08:20"),
+        minutos_trabalhados: 460,
+      }),
+    );
+    expect(r).toMatchObject({ extra50: 0, debito: 20, atrasoCompensado: 0 });
+  });
+  it("feriado em dia de trabalho: 100% para quem não é 12x36", () => {
+    const f = dia({ data: "2026-10-12", feriado: true });
+    expect(calcularDia(f, { feriado100: true })).toMatchObject({
+      classe: "domingo_feriado",
+      extra100: 480,
+      debito: 0,
+    });
+    // 12x36: o feriado já é compensado
+    expect(calcularDia(f)).toMatchObject({ classe: "normal", extra100: 0 });
+  });
+  it("feriado em dia de trabalho sem ir: não é falta", () => {
+    const r = calcularDia(
+      dia({
+        data: "2026-10-12",
+        feriado: true,
+        entrada_real: null,
+        saida_real: null,
+        minutos_trabalhados: null,
+        falta_sem_registro: true,
+      }),
+      { feriado100: true },
+    );
+    expect(r).toMatchObject({ classe: "sem_registro", debito: 0 });
+  });
+  it("resumirBanco usa o tipo de escala; sem tipo, só a manutenção ganha 100%", () => {
+    const l = (id: string, setor: string) => ({
+      ...dia({ data: "2026-10-12", feriado: true }),
+      colaborador_id: id,
+      nome: id,
+      vinculo: "fixo",
+      setor,
+    });
+    const r = resumirBanco(
+      [l("a", "manutencao"), l("b", "recepcao"), l("c", "recepcao"), l("d", "manutencao")],
+      [],
+      [],
+      { inicio: "2026-10-01", fim: "2026-10-31" },
+      [],
+      { c: "6x1", d: "12x36" },
+    );
+    const e = Object.fromEntries(r.map((p) => [p.colaborador_id, p.extra100]));
+    expect(e).toEqual({ a: 480, b: 0, c: 480, d: 0 });
+  });
+  it("modo banco: débito e extras no banco; paga extra: nada no banco", () => {
+    const r = calcularDia(dia({ data: "2026-10-07", minutos_trabalhados: 420 }));
+    expect(movimentoBanco(r, "banco").saldo).toBe(-60);
+    expect(movimentoBanco(r, "pagamento").saldo).toBe(0);
   });
 });

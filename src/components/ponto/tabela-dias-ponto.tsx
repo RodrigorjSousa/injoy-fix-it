@@ -90,6 +90,12 @@ export function TabelaDiasPonto({ dias }: { dias: DiaCalculado[] }) {
                       cor="bg-rose-100 text-rose-800"
                     />
                   )}
+                  {r.atrasoCompensado > 0 && (
+                    <Chip
+                      texto={`Atraso de ${minutosParaHoras(r.atrasoCompensado)} compensado`}
+                      cor="bg-sky-100 text-sky-800"
+                    />
+                  )}
                   {r.toleranciaAplicada && (
                     <span className="text-xs text-slate-400">tolerância</span>
                   )}
