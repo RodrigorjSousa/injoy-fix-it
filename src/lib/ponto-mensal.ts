@@ -1,6 +1,7 @@
 // Pedidos do funcionário, espelho com ciência e fechamento do mês (migração 0088).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { lerTiposEscala } from "@/lib/ponto-gestao";
 import type { PontoDiaRow, TipoBatida } from "@/lib/ponto";
 import {
   resumirBanco,
@@ -159,7 +160,10 @@ export function useMeuEspelho(mes: string) {
     queryFn: async (): Promise<MeuEspelho> => {
       const inicio = `${mes}-01`;
       const fim = fimDoMes(mes);
-      const { data, error } = await db.rpc("ponto_meu_espelho", { _inicio: inicio, _fim: fim });
+      const [{ data, error }, tipos] = await Promise.all([
+        db.rpc("ponto_meu_espelho", { _inicio: inicio, _fim: fim }),
+        lerTiposEscala(),
+      ]);
       if (error) throw error;
       if (!data?.vinculado) return { vinculado: false };
       const colab = data.colaborador as NonNullable<MeuEspelho["colaborador"]>;
@@ -172,6 +176,7 @@ export function useMeuEspelho(mes: string) {
         data.config ? [data.config as ConfigBanco] : [],
         { inicio, fim },
         (data.abonos ?? []) as Abono[],
+        tipos,
       );
       return {
         vinculado: true,

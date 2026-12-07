@@ -6,8 +6,15 @@
 //   5 min na entrada e na saída, somando no máximo 10 min no dia, são ignoradas.
 // * Trabalho em dia que NÃO é de trabalho na escala (folga, plantão extra, sem
 //   escala): domingo ou feriado → tudo é extra 100%; outros dias (ex.: sábado da
-//   manutenção) → tudo é extra 50%. Domingo/feriado que já é dia de trabalho na
-//   escala (recepção, camareiras) não gera 100%.
+//   manutenção) → tudo é extra 50%. Domingo que já é dia de trabalho na escala não gera 100%.
+// * Feriado que é dia de TRABALHO na escala (07/12/2026): para quem NÃO é 12x36 (5x2, 6x1), as
+//   horas trabalhadas no feriado são extra 100% e não faltar nele não gera débito (feriado é
+//   descanso remunerado, Lei 605/49 art. 9º). No 12x36 o feriado já é compensado (CLT art. 59-A)
+//   e o dia segue normal. Sem o tipo de escala, vale a regra antiga por setor: só a manutenção.
+// * Compensação no mesmo dia (07/12/2026): o que conta é o total trabalhado contra o previsto.
+//   Chegou 20 min atrasado e saiu 20 min depois: não deve nada (aparece "atraso compensado"); o
+//   que passar disso é extra. No modo "Paga extra" a compensação vale no mês: o débito que
+//   sobrar é abatido das extras 50% do mês e o resto é DESCONTADO na folha (não vai ao banco).
 // * Atestado e férias abonam o dia. Falta (escala "falta" ou dia passado sem
 //   registro) vira débito das horas previstas.
 // * Por pessoa, o gestor escolhe: "banco" (extras entram no banco, 1 hora por
@@ -69,6 +76,8 @@ export type ResultadoDia = {
   abonoAplicado: boolean;
   /** Descanso desde a saída do dia anterior, quando menor que 11 h. */
   interjornadaMin: number | null;
+  /** Atraso ou saída antecipada compensados por ficar além do horário no mesmo dia. */
+  atrasoCompensado: number;
 };
 
 export type DiaPonto = Pick<
@@ -112,6 +121,7 @@ const vazio = (classe: ClasseDia, extra: Partial<ResultadoDia> = {}): ResultadoD
   jornadaLonga: false,
   abonoAplicado: false,
   interjornadaMin: null,
+  atrasoCompensado: 0,
   ...extra,
 });
 
@@ -146,8 +156,14 @@ export function minutosNoturnos(
   return { real, reduzido: Math.round((real * 60) / 52.5) };
 }
 
-export function calcularDia(r: DiaPonto, opcoes: { abonado?: boolean } = {}): ResultadoDia {
-  const base = calcularDiaBase(r);
+export type OpcoesDia = {
+  abonado?: boolean;
+  /** Feriado em dia de trabalho paga 100% (quem não é 12x36). */
+  feriado100?: boolean;
+};
+
+export function calcularDia(r: DiaPonto, opcoes: OpcoesDia = {}): ResultadoDia {
+  const base = calcularDiaBase(r, !!opcoes.feriado100);
   if (!opcoes.abonado) return base;
   if (base.classe === "falta")
     return { ...base, classe: "abonado", debito: 0, abonoAplicado: true, aviso: null };
@@ -155,12 +171,14 @@ export function calcularDia(r: DiaPonto, opcoes: { abonado?: boolean } = {}): Re
   return base;
 }
 
-function calcularDiaBase(r: DiaPonto): ResultadoDia {
+function calcularDiaBase(r: DiaPonto, feriado100 = false): ResultadoDia {
   const trabalhou = !!r.entrada_real;
   const previsto = Math.max(0, Math.round(r.minutos_previstos ?? 0));
   const domingoOuFeriado = r.feriado || diaDaSemana(r.data) === 0;
+  const feriadoPago = feriado100 && !!r.feriado && r.status_escala === "trabalho";
 
   if (!trabalhou) {
+    if (feriadoPago) return vazio("sem_registro", { aviso: "Feriado" });
     if (r.status_escala === "atestado" || r.status_escala === "ferias")
       return vazio("abonado", { previsto });
     if (r.status_escala === "falta" || (r.status_escala === "trabalho" && r.falta_sem_registro))
@@ -186,6 +204,8 @@ function calcularDiaBase(r: DiaPonto): ResultadoDia {
     jornadaLonga: trabalhado > JORNADA_MAXIMA_MIN,
   };
   const diaDeTrabalho = r.status_escala === "trabalho" || r.status_escala === "falta";
+
+  if (feriadoPago) return vazio("domingo_feriado", { trabalhado, extra100: trabalhado, ...comuns });
 
   if (!diaDeTrabalho) {
     return domingoOuFeriado
@@ -213,20 +233,54 @@ function calcularDiaBase(r: DiaPonto): ResultadoDia {
       toleranciaAplicada = true;
     }
   }
+  // Atraso/saída antecipada compensados por ficar além do horário (ou chegar antes) no mesmo dia.
+  const passou = (a: string | null, b: string | null) =>
+    a && b ? Math.max(0, Math.round((new Date(a).getTime() - new Date(b).getTime()) / 60000)) : 0;
+  const faltou =
+    passou(r.entrada_real, r.entrada_prevista) + passou(r.saida_prevista, r.saida_real);
+  const sobrou =
+    passou(r.entrada_prevista, r.entrada_real) + passou(r.saida_real, r.saida_prevista);
+  const atrasoCompensado =
+    !toleranciaAplicada && faltou > TOLERANCIA_MARCACAO_MIN ? Math.min(faltou, sobrou) : 0;
   return vazio("normal", {
     trabalhado,
     previsto,
     extra50: diff > 0 ? diff : 0,
     debito: diff < 0 ? -diff : 0,
     toleranciaAplicada,
+    atrasoCompensado,
     ...comuns,
   });
 }
 
-/** Quanto o dia mexe no banco, conforme o modo da pessoa. */
+/**
+ * Quanto o dia mexe no banco, conforme o modo da pessoa. "Paga extra": extras são pagas e o
+ * débito é compensado no mês e descontado na folha — nada vai para o banco.
+ */
 export function movimentoBanco(r: ResultadoDia, modo: ModoBanco) {
-  const credito = modo === "banco" ? r.extra50 + r.extra100 : 0;
+  if (modo !== "banco") return { credito: 0, debito: 0, saldo: 0 };
+  const credito = r.extra50 + r.extra100;
   return { credito, debito: r.debito, saldo: credito - r.debito };
+}
+
+/**
+ * Compensação do mês no modo "Paga extra": o débito (atrasos, saídas antes, faltas) é abatido
+ * das extras 50% do mês; o que sobrar de extra é pago e o que sobrar de débito é descontado.
+ * Extras 100% (domingo/feriado) não compensam débito. No modo banco, o próprio banco compensa.
+ */
+export function compensarMes(extra50: number, debito: number, modo: ModoBanco) {
+  const compensado = modo === "pagamento" ? Math.min(extra50, debito) : 0;
+  return {
+    compensado,
+    extra50Pagar: modo === "pagamento" ? extra50 - compensado : 0,
+    debitoDescontar: modo === "pagamento" ? debito - compensado : 0,
+  };
+}
+
+/** Tipo de escala por pessoa → feriado em dia de trabalho paga 100%? */
+export function feriadoPaga100(tipo: string | null | undefined, setor: string): boolean {
+  if (tipo) return tipo !== "12x36";
+  return setor === "manutencao";
 }
 
 export type AjusteBanco = {
@@ -263,6 +317,14 @@ export type ResumoPessoa = {
   extra50: number;
   extra100: number;
   debito: number;
+  /** Modo "Paga extra": débito abatido das extras 50% do mês. */
+  compensado: number;
+  /** Modo "Paga extra": extra 50% que sobra para pagar depois da compensação. */
+  extra50Pagar: number;
+  /** Modo "Paga extra": débito que sobra para descontar na folha. */
+  debitoDescontar: number;
+  /** Atrasos compensados no mesmo dia (informativo). */
+  atrasoCompensado: number;
   ajustesPeriodo: number;
   saldoAnterior: number;
   saldoPeriodo: number;
@@ -290,6 +352,8 @@ export function resumirBanco(
   configs: ConfigBanco[],
   periodo: { inicio: string; fim: string },
   abonos: Abono[] = [],
+  /** Tipo de escala por pessoa (12x36, 5x2_fixo...), para o feriado em dia de trabalho. */
+  tipos: Record<string, string | null | undefined> = {},
 ): ResumoPessoa[] {
   const cfgMap = new Map(configs.map((c) => [c.colaborador_id, c]));
   const abonados = new Set(abonos.map((a) => `${a.colaborador_id}|${a.data.slice(0, 10)}`));
@@ -312,6 +376,10 @@ export function resumirBanco(
         extra50: 0,
         extra100: 0,
         debito: 0,
+        compensado: 0,
+        extra50Pagar: 0,
+        debitoDescontar: 0,
+        atrasoCompensado: 0,
         ajustesPeriodo: 0,
         saldoAnterior: 0,
         saldoPeriodo: 0,
@@ -336,7 +404,10 @@ export function resumirBanco(
     if (l.vinculo !== "fixo") continue;
     const p = obter(l);
     if (l.data < p.inicio || l.data > periodo.fim) continue;
-    const res = calcularDia(l, { abonado: abonados.has(`${l.colaborador_id}|${l.data}`) });
+    const res = calcularDia(l, {
+      abonado: abonados.has(`${l.colaborador_id}|${l.data}`),
+      feriado100: feriadoPaga100(tipos[l.colaborador_id], l.setor),
+    });
     const anterior = ultimaSaida.get(l.colaborador_id);
     if (anterior && l.entrada_real) {
       const descanso = Math.round(
@@ -355,6 +426,7 @@ export function resumirBanco(
     p.extra50 += res.extra50;
     p.extra100 += res.extra100;
     p.debito += res.debito;
+    p.atrasoCompensado += res.atrasoCompensado;
     p.saldoPeriodo += mov.saldo;
     if (res.classe === "incompleto") p.diasIncompletos++;
     if (res.classe === "falta") p.faltas++;
@@ -378,6 +450,7 @@ export function resumirBanco(
 
   for (const p of pessoas.values()) {
     p.saldoFinal = p.saldoAnterior + p.saldoPeriodo + p.ajustesPeriodo;
+    Object.assign(p, compensarMes(p.extra50, p.debito, p.modo));
     p.dias.sort((a, b) => a.data.localeCompare(b.data));
     p.ajustes.sort((a, b) => a.data.localeCompare(b.data));
   }

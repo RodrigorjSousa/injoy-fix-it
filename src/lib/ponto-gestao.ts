@@ -47,6 +47,21 @@ export type FechamentoMes = {
   fechado_por: string | null;
 };
 
+/** Tipo de escala por pessoa (feriado em dia de trabalho). Sem a função no banco: vazio. */
+export async function lerTiposEscala(): Promise<Record<string, string>> {
+  const { data, error } = await db.rpc("ponto_tipos_escala");
+  if (error) {
+    console.warn("[ponto] tipos de escala indisponíveis", error.message);
+    return {};
+  }
+  return Object.fromEntries(
+    ((data ?? []) as { colaborador_id: string; tipo: string }[]).map((t) => [
+      t.colaborador_id,
+      t.tipo,
+    ]),
+  );
+}
+
 export function useBancoHoras(inicio: string, fim: string) {
   return useQuery({
     queryKey: ["ponto", "banco", inicio, fim],
@@ -84,7 +99,7 @@ export function useBancoHoras(inicio: string, fim: string) {
       for (const e of [e1, e2, e3, e4, e5]) if (e) throw e;
       const configs = (cfgs ?? []) as ConfigBanco[];
       const desde = [BANCO_INICIO_PADRAO, inicio, ...configs.map((c) => c.inicio)].sort()[0];
-      const linhas = await lerPontoDia(desde, fim);
+      const [linhas, tipos] = await Promise.all([lerPontoDia(desde, fim), lerTiposEscala()]);
       const cMap = new Map(
         ((ciencias ?? []) as (CienciaEspelho & { colaborador_id: string })[]).map((c) => [
           c.colaborador_id,
@@ -97,6 +112,7 @@ export function useBancoHoras(inicio: string, fim: string) {
         configs,
         { inicio, fim },
         (abonos ?? []) as Abono[],
+        tipos,
       ).map((p) => ({ ...p, ciencia: cMap.get(p.colaborador_id) ?? null }));
       return { pessoas, fechamento: ((fech ?? [])[0] as FechamentoMes | undefined) ?? null };
     },

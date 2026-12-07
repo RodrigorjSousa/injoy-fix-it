@@ -21,6 +21,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { TabelaDiasPonto } from "@/components/ponto/tabela-dias-ponto";
+import { BarrasSaldo, PizzaHoras } from "@/components/ponto/grafico-horas";
+import { fatiasHoras, somarFatias } from "@/lib/ponto-grafico";
 import { dataBR, minutosParaHoras } from "@/lib/ponto";
 import {
   AJUSTE_LABEL,
@@ -121,15 +123,42 @@ export function BancoHoras() {
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           <b>Extra 50%:</b> o que passa do horário da escala, e trabalho em folga de dia útil ou
-          sábado. <b>Extra 100%:</b> trabalho em domingo ou feriado que é folga na escala.{" "}
-          <b>Débito:</b> atrasos, saídas antes e faltas. Tolerância da CLT: até 5 min por batida e
-          10 min no dia são ignorados. Atestado aprovado e férias abonam o dia. No modo{" "}
+          sábado. <b>Extra 100%:</b> trabalho em domingo ou feriado de folga, e feriado trabalhado
+          (menos 12x36). <b>Débito:</b> atrasos, saídas antes e faltas. Tolerância da CLT: até 5 min
+          por batida e 10 min no dia são ignorados. Atestado aprovado e férias abonam o dia. No modo{" "}
           <b>Banco de horas</b> as extras entram no saldo (1 h por 1 h); no modo <b>Paga extra</b>{" "}
-          elas são pagas e só os débitos vão para o banco. <b>Noturno:</b> horas entre 22h e 5h
-          (passe o mouse para ver em hora reduzida de 52min30s). Justificativa aprovada com abono
-          não desconta. Só funcionários fixos aparecem aqui.
+          atraso compensado no mesmo dia não conta, o débito do mês é abatido das extras 50% e o que
+          sobrar é descontado na folha (nada vai para o banco). Feriado em dia de trabalho é 100%
+          para quem não é 12x36. <b>Noturno:</b> horas entre 22h e 5h (passe o mouse para ver em
+          hora reduzida de 52min30s). Justificativa aprovada com abono não desconta. Só funcionários
+          fixos aparecem aqui.
         </p>
       </Card>
+
+      {!q.isLoading && !q.error && rows.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <Card className="space-y-2 p-4">
+            <p className="text-sm font-bold">Horas da equipe no mês</p>
+            <PizzaHoras fatias={somarFatias(rows.map((p) => fatiasHoras(p)))} tamanho={170} />
+          </Card>
+          <Card className="space-y-2 p-4">
+            <p className="text-sm font-bold">
+              Saldo do mês por pessoa{" "}
+              <span className="font-normal text-slate-500">
+                (extras − o que falta; clique para abrir)
+              </span>
+            </p>
+            <BarrasSaldo
+              pessoas={rows.map((p) => ({
+                id: p.colaborador_id,
+                nome: p.nome,
+                saldo: fatiasHoras(p).saldo,
+              }))}
+              onSelecionar={setAberto}
+            />
+          </Card>
+        </div>
+      )}
 
       {q.isLoading ? (
         <Loader2 className="mx-auto h-6 w-6 animate-spin" />
@@ -286,6 +315,19 @@ function DetalhePessoa({
                 {pessoa.ciencia.comentario ? ` — “${pessoa.ciencia.comentario}”` : ""}
               </p>
             ) : null}
+            <Card className="p-3">
+              <PizzaHoras
+                fatias={fatiasHoras(pessoa)}
+                rodape={
+                  pessoa.modo === "pagamento" && pessoa.compensado > 0 ? (
+                    <p className="text-xs text-slate-500">
+                      {minutosParaHoras(pessoa.compensado)} de débito abatidos das extras 50% do
+                      mês.
+                    </p>
+                  ) : null
+                }
+              />
+            </Card>
             <ConfigPessoa key={`${pessoa.colaborador_id}-cfg`} pessoa={pessoa} />
             <AjustesPessoa key={`${pessoa.colaborador_id}-aj`} pessoa={pessoa} mes={mes} />
             <DiasPessoa pessoa={pessoa} />

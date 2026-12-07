@@ -14,6 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TabelaDiasPonto } from "@/components/ponto/tabela-dias-ponto";
+import { PizzaHoras } from "@/components/ponto/grafico-horas";
+import { fatiasHoras } from "@/lib/ponto-grafico";
 import { dataBR, minutosParaHoras } from "@/lib/ponto";
 import { mesAnterior, mesBR, useDarCiencia, useMeuEspelho } from "@/lib/ponto-mensal";
 import { todaySP } from "@/lib/tz";
@@ -28,6 +30,30 @@ function Total({ rotulo, valor, cor }: { rotulo: string; valor: string; cor?: st
       <p className="text-[11px] font-semibold uppercase text-slate-500">{rotulo}</p>
       <p className={cn("text-base font-black", cor)}>{valor}</p>
     </div>
+  );
+}
+
+function RodapeModo({ modo }: { modo: "banco" | "pagamento" }) {
+  return (
+    <p className="text-xs text-slate-500">
+      {modo === "pagamento"
+        ? "Chegou atrasado? Fique o mesmo tempo depois do horário e não fica devendo. O que sobrar vira hora extra; o que faltar no fim do mês é descontado."
+        : "Você está no banco de horas: as extras entram no saldo e o que faltar sai dele."}
+    </p>
+  );
+}
+
+/** Funcionário: pizza das horas do mês atual, sempre à vista na tela do ponto. */
+export function MinhasHorasMes() {
+  const mes = todaySP().slice(0, 7);
+  const q = useMeuEspelho(mes);
+  const r = q.data?.resumo;
+  if (q.isLoading || !q.data?.vinculado || !q.data.bancoSeAplica || !r) return null;
+  return (
+    <Card className="space-y-2 p-4">
+      <p className="text-sm font-bold">Minhas horas em {mesBR(mes)}</p>
+      <PizzaHoras fatias={fatiasHoras(r)} rodape={<RodapeModo modo={r.modo} />} />
+    </Card>
   );
 }
 
@@ -112,6 +138,11 @@ function ConteudoEspelho({ mes, encerrado }: { mes: string; encerrado: boolean }
 
   return (
     <div className="space-y-3">
+      {q.data.bancoSeAplica && (
+        <Card className="p-3">
+          <PizzaHoras fatias={fatiasHoras(r)} rodape={<RodapeModo modo={r.modo} />} />
+        </Card>
+      )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Total rotulo="Trabalhado" valor={horas(r.trabalhado)} />
         <Total rotulo="Previsto" valor={horas(r.previsto)} />

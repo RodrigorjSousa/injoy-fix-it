@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FaceCapture, type VerificacaoResultado } from "@/components/ponto/face-capture";
 import { MeusAtestados } from "@/components/ponto/meus-atestados";
-import { MeuEspelho } from "@/components/ponto/meu-espelho";
+import { MeuEspelho, MinhasHorasMes } from "@/components/ponto/meu-espelho";
 import { MeusComprovantes } from "@/components/ponto/meus-comprovantes";
 import { RelogioPonto } from "@/components/ponto/relogio-ponto";
 import { MeusPedidos } from "@/components/ponto/meus-pedidos";
@@ -376,6 +376,8 @@ function MeuPonto() {
           ou Ipanema.
         </p>
       </Card>
+
+      <MinhasHorasMes />
 
       <MeusComprovantes />
 
