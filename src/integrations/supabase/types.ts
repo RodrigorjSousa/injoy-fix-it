@@ -6734,6 +6734,13 @@ export type Database = {
         }
         Returns: string
       }
+      ponto_tipos_escala: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          colaborador_id: string
+          tipo: string
+        }[]
+      }
       ponto_verificar_local: {
         Args: { _latitude: number; _longitude: number; _precisao_m: number }
         Returns: Json

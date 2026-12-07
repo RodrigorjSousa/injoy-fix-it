@@ -1,5 +1,10 @@
 # Roadmap
 
+## Ponto — migração 0112
+
+- [x] Aplicar o texto integral de 0112_ponto_feriado_compensacao e preservar o original
+- [x] Conferir função, permissões e padrão do desconto de débitos no banco
+
 ## Senha dos portões — migração 0106 e publicação
 
 - [x] Aplicar 0106 pelo nome completo e preservar o arquivo original

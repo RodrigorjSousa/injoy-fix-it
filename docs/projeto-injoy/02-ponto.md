@@ -123,6 +123,11 @@ sequência de NSR); a pousada tem **e-CNPJ A1**.
 - Tela antiga `controle-ponto.tsx` + `pontomais.functions.ts`: sincronização com o Pontomais (legado).
 
 ## Estado atual
+- 07/12/2026: migração `0112_ponto_feriado_compensacao.sql` aplicada com o texto integral e
+  arquivo original preservado. Conferidos no banco `ponto_tipos_escala()` (execução liberada
+  para authenticated, recusada para anon) e padrão `descontar_debitos = true` na folha.
+  Não existe ainda a linha de configuração `id = 1`, portanto o UPDATE não alterou registros;
+  novas configurações usam o padrão ativado. Aplicação pela tela e publicação não realizadas neste pedido.
 - Entregue e funcionando ("o ponto está ok"), já com o intervalo de almoço.
 - Banco de horas, extras 50%/100% e atestado médico entregues (migração 0038).
 

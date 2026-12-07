@@ -778,6 +778,13 @@
       "when": 1796224041962,
       "tag": "0110_aplicar_0111_disciplinar_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 111,
+      "version": "7",
+      "when": 1796669458518,
+      "tag": "0111_aplicar_0112_ponto_feriado_compensacao",
+      "breakpoints": true
     }
   ]
 }
