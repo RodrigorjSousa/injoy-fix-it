@@ -137,6 +137,8 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 - Card do quarto: hora prevista de chegada vem do DETALHE da reserva (`horariosDeChegada` em
   `_shared/cloudbeds-quarto.ts`, a listagem não traz); noites do próximo hóspede em `next_nights` (0052).
   Camareira "Finalizar serviço" marca o quarto LIMPO no Cloudbeds (`cloudbedsMarcarQuartoLimpo`).
+  Serviço iniciado por engano (08/12/2026): gestor/admin veem "Cancelar início" no card em andamento
+  (`cancelarInicio` em `camareiras.tsx`): volta para idle + sujo, só aquele quarto, sem senha.
 
 - Quarto limpo no Cloudbeds com confirmação (migração 0055, branch `fix/camareira-quarto-limpo-cloudbeds`):
   - Ao finalizar, o app grava `room_housekeeping.cloudbeds_limpo_status = 'pendente'` e o servidor manda

@@ -560,6 +560,44 @@ function PainelCamareiras() {
     await carregar();
   }, [carregar, unidadeAtiva]);
 
+  // Desfazer um "Iniciar Serviço" feito por engano: só gestão/administração, um quarto por vez.
+  const cancelarInicio = useCallback(
+    async (q: RoomRow) => {
+      if (!podeRemoverDnd) {
+        toast.error("Somente a gestão pode cancelar um serviço iniciado.");
+        return;
+      }
+      if (
+        !window.confirm(
+          `Cancelar o serviço iniciado no quarto ${q.room_number}? Ele volta para "Iniciar Serviço".`,
+        )
+      )
+        return;
+      const t = toast.loading("Cancelando início do serviço...");
+      const { error } = await supabase
+        .from("room_housekeeping")
+        // biome-ignore lint/suspicious/noExplicitAny: colunas novas ainda não estão no types.ts gerado
+        .update({
+          service_status: "idle",
+          assigned_camareira: null,
+          service_started_at: null,
+          service_ended_at: null,
+          status: "dirty",
+          updated_at: new Date().toISOString(),
+        } as any)
+        .eq("property", q.property)
+        .eq("room_number", q.room_number)
+        .eq("service_status", "in_progress");
+      if (error) {
+        toast.error("Falha ao cancelar o início do serviço", { id: t });
+        return;
+      }
+      toast.success(`Quarto ${q.room_number} voltou para "Iniciar Serviço"`, { id: t });
+      await carregar();
+    },
+    [carregar, podeRemoverDnd],
+  );
+
   const removerDnd = useCallback(
     async (q: RoomRow) => {
       if (!podeRemoverDnd) {
@@ -976,6 +1014,17 @@ function PainelCamareiras() {
                     {q.assigned_camareira}
                   </span>
                 </div>
+              )}
+
+              {q.service_status === "in_progress" && podeRemoverDnd && (
+                <button
+                  onClick={() => cancelarInicio(q)}
+                  className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-white border border-amber-400 text-amber-700 hover:bg-amber-50 font-bold text-xs uppercase tracking-wider transition-colors"
+                  title="Desfazer o início do serviço deste quarto"
+                >
+                  <RefreshCw size={14} />
+                  Cancelar início (iniciado por engano)
+                </button>
               )}
 
               {q.service_status === "done" && q.assigned_camareira && (
