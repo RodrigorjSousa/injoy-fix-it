@@ -1,5 +1,10 @@
 # Roadmap
 
+## Adiantamentos — migração 0113
+
+- [x] Aplicar 0113_adiantamento_recibo_assinatura pelo texto integral e preservar o original
+- [x] Conferir colunas, função e política no banco
+
 ## Ponto — migração 0112
 
 - [x] Aplicar o texto integral de 0112_ponto_feriado_compensacao e preservar o original

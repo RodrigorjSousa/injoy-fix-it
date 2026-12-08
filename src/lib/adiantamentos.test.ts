@@ -115,7 +115,7 @@ describe("parcelas", () => {
   });
 });
 
-import { aguardandoAssinatura, recibosUnicos, resumoDoTrabalhador, type Adiantamento } from "./adiantamentos";
+import { aguardandoAssinatura, recibosUnicos, resumoDoTrabalhador } from "./adiantamentos";
 describe("recibo assinado do adiantamento", () => {
   const base = { funcionario_id: "f", pessoa_nome: "Ana", unidade: "Botafogo", forma_pagamento: "pix", descontado_lancamento_id: null, descontado_em: null, observacoes: null, anexo_path: null, created_at: "" } as const;
   const mk = (o: Partial<Adiantamento>): Adiantamento => ({ ...base, id: "x", valor: 100, data_adiantamento: "2026-12-05", status: "aberto", ...o }) as Adiantamento;

@@ -123,6 +123,10 @@ sequência de NSR); a pousada tem **e-CNPJ A1**.
 - Tela antiga `controle-ponto.tsx` + `pontomais.functions.ts`: sincronização com o Pontomais (legado).
 
 ## Estado atual
+- 08/12/2026: migração `0113_adiantamento_recibo_assinatura.sql` aplicada integralmente,
+  com original preservado; conferidas as cinco colunas de assinatura, a política de leitura
+  dos próprios adiantamentos e a função de assinatura (authenticated sim, anon não).
+  Assinatura pela tela e publicação não realizadas neste pedido.
 - 07/12/2026: migração `0112_ponto_feriado_compensacao.sql` aplicada com o texto integral e
   arquivo original preservado. Conferidos no banco `ponto_tipos_escala()` (execução liberada
   para authenticated, recusada para anon) e padrão `descontar_debitos = true` na folha.
