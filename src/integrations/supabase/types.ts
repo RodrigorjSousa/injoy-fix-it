@@ -1674,6 +1674,11 @@ export type Database = {
       fin_adiantamentos: {
         Row: {
           anexo_path: string | null
+          assinado_em: string | null
+          assinado_por: string | null
+          assinado_valor: number | null
+          assinatura_dispositivo: string | null
+          assinatura_png: string | null
           created_at: string
           created_by: string
           data_adiantamento: string
@@ -1696,6 +1701,11 @@ export type Database = {
         ComputedFields: never
         Insert: {
           anexo_path?: string | null
+          assinado_em?: string | null
+          assinado_por?: string | null
+          assinado_valor?: number | null
+          assinatura_dispositivo?: string | null
+          assinatura_png?: string | null
           created_at?: string
           created_by?: string
           data_adiantamento?: string
@@ -1717,6 +1727,11 @@ export type Database = {
         }
         Update: {
           anexo_path?: string | null
+          assinado_em?: string | null
+          assinado_por?: string | null
+          assinado_valor?: number | null
+          assinatura_dispositivo?: string | null
+          assinatura_png?: string | null
           created_at?: string
           created_by?: string
           data_adiantamento?: string
@@ -6451,6 +6466,10 @@ export type Database = {
           _total?: number
         }
         Returns: Json
+      }
+      fin_adiantamento_assinar: {
+        Args: { _assinatura: string; _dispositivo?: string; _id: string }
+        Returns: number
       }
       fin_gerar_mes: { Args: { _competencia: string }; Returns: number }
       fin_pagar_com_adiantamentos: {

@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { AvisoNovaVersao } from "@/components/aviso-nova-versao";
-import { PlusCircle, LayoutGrid, Snowflake, LogOut, MessageSquare, ConciergeBell, BedDouble, Wrench, LayoutDashboard, ShieldCheck, ChevronDown, BarChart3, Building2, MoreHorizontal, ClipboardList, Package, GlassWater, Cog, Trophy, Key, CalendarDays, Fingerprint, TabletSmartphone, Gauge, CreditCard, Star, MessageCircle, History } from "lucide-react";
+import { PlusCircle, LayoutGrid, Snowflake, LogOut, MessageSquare, ConciergeBell, BedDouble, Wrench, LayoutDashboard, ShieldCheck, ChevronDown, BarChart3, Building2, MoreHorizontal, ClipboardList, Package, GlassWater, Cog, Trophy, Key, CalendarDays, Fingerprint, TabletSmartphone, Gauge, CreditCard, Star, MessageCircle, History, HandCoins } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import injoyLogo from "@/assets/injoy-logo.png.asset.json";
@@ -115,6 +115,7 @@ const ALL_NAV: NavItem[] = [
   // Comuns a todos
   { to: "/ponto", label: "Bater Ponto", icon: Fingerprint, show: (me) => !!me },
   { to: "/minha-escala", label: "Minha Escala", icon: CalendarDays, show: (me) => !!me && !isAdmin(me) },
+  { to: "/meus-adiantamentos", label: "Meus adiantamentos", icon: HandCoins, show: (me) => !!me && !isAdmin(me) },
   { to: "/servicos", label: "Serviços", icon: Wrench, show: podeServicos },
   { to: "/manutencao", label: "Manutenção", icon: Cog, show: podeManutencao },
   // Condicionais
@@ -193,8 +194,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         .map((t) => ({ to: t.path, label: t.label, icon: t.icon }));
       const minhaEscala = ALL_NAV.find((n) => n.to === "/minha-escala");
       const baterPonto = ALL_NAV.find((n) => n.to === "/ponto");
+      const meusAdiant = ALL_NAV.find((n) => n.to === "/meus-adiantamentos");
        const admin = ALL_NAV.find((n) => n.label === "ÁREA DO GESTOR" && (!n.show || n.show(me)));
-      return [...(baterPonto ? [baterPonto] : []), ...(minhaEscala ? [minhaEscala] : []), ...custom.filter((n) => n.to !== "/ponto"), ...(admin ? [admin] : [])];
+      return [...(baterPonto ? [baterPonto] : []), ...(minhaEscala ? [minhaEscala] : []), ...(meusAdiant ? [meusAdiant] : []), ...custom.filter((n) => n.to !== "/ponto"), ...(admin ? [admin] : [])];
     }
     return ALL_NAV.filter((n) => !n.show || n.show(me));
   })();

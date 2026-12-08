@@ -167,3 +167,8 @@ Leia antes o `00-CONTEXTO-GERAL.md`.
 ## Minha Escala do freelancer (reforço aparece na hora)
 - Plantão `extra` (reforço) lançado na Escala aparece na "Minha Escala" da pessoa imediatamente, sem precisar publicar o mês (migration `0105_minha_escala_reforco_sem_publicar.sql`). Trabalho/folga continuam só após publicar.
 - Pré-requisito: o freelancer precisa estar vinculado a um login (Equipe → colaborador com funcionário/usuário). Sem vínculo, nada aparece para ele.
+
+## Adiantamento: recibo assinado no app do trabalhador
+- Migration `0113_adiantamento_recibo_assinatura.sql`: colunas de assinatura em `fin_adiantamentos`, política para o trabalhador ver só os próprios adiantamentos (login ligado ao cadastro de Funcionários) e RPC `fin_adiantamento_assinar` (assina todas as parcelas do grupo; só o dono; uma vez).
+- Trabalhador: "Meus adiantamentos" (menu + aviso no Início/Painel) mostra adiantado no mês, a descontar, já descontado, e assina desenhando na tela. PDF do recibo sai com a assinatura.
+- Financeiro › Adiantamentos: selo "Aguardando assinatura" / "Recibo assinado" / "Recibo em papel" (sem login vinculado: o adiantamento precisa de funcionário escolhido para assinar no app; freelancer só por nome continua em papel).

@@ -44,6 +44,7 @@ import { NotasBonificacaoCard } from "@/components/gestao/notas-bonificacao-card
 import { useBoasVindasView } from "@/hooks/use-boas-vindas-config";
 import type { BoasVindasBlockId } from "@/lib/boas-vindas-blocks";
 import { MinhaEscalaCard } from "@/components/escala/minha-escala-card";
+import { AdiantamentosAviso } from "@/components/adiantamentos/meus-adiantamentos";
 
 
 
@@ -623,7 +624,7 @@ function BoasVindas() {
           const renderBlock = (id: BoasVindasBlockId) => {
             switch (id) {
               case "minha_escala":
-                return <MinhaEscalaCard key={id} dark />;
+                return <div key={id} className="space-y-3"><AdiantamentosAviso dark /><MinhaEscalaCard dark /></div>;
               case "saudacao":
                 return (
                   <div key={id} className="space-y-4">

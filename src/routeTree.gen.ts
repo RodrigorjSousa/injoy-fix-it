@@ -32,6 +32,7 @@ import { Route as AuthenticatedHistoricoCaixaRouteImport } from './routes/_authe
 import { Route as AuthenticatedHistoricoLimpezaRouteImport } from './routes/_authenticated/historico-limpeza'
 import { Route as AuthenticatedHistoricoManutencaoRouteImport } from './routes/_authenticated/historico-manutencao'
 import { Route as AuthenticatedHistoricoVistoriasRouteImport } from './routes/_authenticated/historico-vistorias'
+import { Route as AuthenticatedMeusAdiantamentosRouteImport } from './routes/_authenticated/meus-adiantamentos'
 import { Route as AuthenticatedMinhaEscalaRouteImport } from './routes/_authenticated/minha-escala'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPontoRouteImport } from './routes/_authenticated/ponto'
@@ -195,6 +196,12 @@ const AuthenticatedHistoricoVistoriasRoute =
   AuthenticatedHistoricoVistoriasRouteImport.update({
     id: '/historico-vistorias',
     path: '/historico-vistorias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMeusAdiantamentosRoute =
+  AuthenticatedMeusAdiantamentosRouteImport.update({
+    id: '/meus-adiantamentos',
+    path: '/meus-adiantamentos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedMinhaEscalaRoute =
@@ -431,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/historico-limpeza': typeof AuthenticatedHistoricoLimpezaRoute
   '/historico-manutencao': typeof AuthenticatedHistoricoManutencaoRoute
   '/historico-vistorias': typeof AuthenticatedHistoricoVistoriasRoute
+  '/meus-adiantamentos': typeof AuthenticatedMeusAdiantamentosRoute
   '/minha-escala': typeof AuthenticatedMinhaEscalaRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/ponto': typeof AuthenticatedPontoRoute
@@ -490,6 +498,7 @@ export interface FileRoutesByTo {
   '/historico-limpeza': typeof AuthenticatedHistoricoLimpezaRoute
   '/historico-manutencao': typeof AuthenticatedHistoricoManutencaoRoute
   '/historico-vistorias': typeof AuthenticatedHistoricoVistoriasRoute
+  '/meus-adiantamentos': typeof AuthenticatedMeusAdiantamentosRoute
   '/minha-escala': typeof AuthenticatedMinhaEscalaRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/ponto': typeof AuthenticatedPontoRoute
@@ -554,6 +563,7 @@ export interface FileRoutesById {
   '/_authenticated/historico-limpeza': typeof AuthenticatedHistoricoLimpezaRoute
   '/_authenticated/historico-manutencao': typeof AuthenticatedHistoricoManutencaoRoute
   '/_authenticated/historico-vistorias': typeof AuthenticatedHistoricoVistoriasRoute
+  '/_authenticated/meus-adiantamentos': typeof AuthenticatedMeusAdiantamentosRoute
   '/_authenticated/minha-escala': typeof AuthenticatedMinhaEscalaRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/ponto': typeof AuthenticatedPontoRoute
@@ -619,6 +629,7 @@ export interface FileRouteTypes {
     | '/historico-limpeza'
     | '/historico-manutencao'
     | '/historico-vistorias'
+    | '/meus-adiantamentos'
     | '/minha-escala'
     | '/painel'
     | '/ponto'
@@ -678,6 +689,7 @@ export interface FileRouteTypes {
     | '/historico-limpeza'
     | '/historico-manutencao'
     | '/historico-vistorias'
+    | '/meus-adiantamentos'
     | '/minha-escala'
     | '/painel'
     | '/ponto'
@@ -741,6 +753,7 @@ export interface FileRouteTypes {
     | '/_authenticated/historico-limpeza'
     | '/_authenticated/historico-manutencao'
     | '/_authenticated/historico-vistorias'
+    | '/_authenticated/meus-adiantamentos'
     | '/_authenticated/minha-escala'
     | '/_authenticated/painel'
     | '/_authenticated/ponto'
@@ -961,6 +974,13 @@ declare module '@tanstack/react-router' {
       path: '/historico-vistorias'
       fullPath: '/historico-vistorias'
       preLoaderRoute: typeof AuthenticatedHistoricoVistoriasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/meus-adiantamentos': {
+      id: '/_authenticated/meus-adiantamentos'
+      path: '/meus-adiantamentos'
+      fullPath: '/meus-adiantamentos'
+      preLoaderRoute: typeof AuthenticatedMeusAdiantamentosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/minha-escala': {
@@ -1291,6 +1311,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHistoricoLimpezaRoute: typeof AuthenticatedHistoricoLimpezaRoute
   AuthenticatedHistoricoManutencaoRoute: typeof AuthenticatedHistoricoManutencaoRoute
   AuthenticatedHistoricoVistoriasRoute: typeof AuthenticatedHistoricoVistoriasRoute
+  AuthenticatedMeusAdiantamentosRoute: typeof AuthenticatedMeusAdiantamentosRoute
   AuthenticatedMinhaEscalaRoute: typeof AuthenticatedMinhaEscalaRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedPontoRoute: typeof AuthenticatedPontoRoute
@@ -1326,6 +1347,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHistoricoLimpezaRoute: AuthenticatedHistoricoLimpezaRoute,
   AuthenticatedHistoricoManutencaoRoute: AuthenticatedHistoricoManutencaoRoute,
   AuthenticatedHistoricoVistoriasRoute: AuthenticatedHistoricoVistoriasRoute,
+  AuthenticatedMeusAdiantamentosRoute: AuthenticatedMeusAdiantamentosRoute,
   AuthenticatedMinhaEscalaRoute: AuthenticatedMinhaEscalaRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPontoRoute: AuthenticatedPontoRoute,

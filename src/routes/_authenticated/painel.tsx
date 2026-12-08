@@ -39,6 +39,7 @@ import {
 import { cn } from "@/lib/utils";
 import { EmptyState, ErrorState, LoadingState, friendlyError } from "@/components/ui/data-state";
 import { MinhaEscalaCard } from "@/components/escala/minha-escala-card";
+import { AdiantamentosAviso } from "@/components/adiantamentos/meus-adiantamentos";
 import { AREA_COMUM, QUARTOS_POR_UNIDADE, filtrarChamadosPainel } from "@/lib/chamados-quarto";
 import { dataHoraBR, duracaoChamado } from "@/lib/chamado-tempo";
 import { PRAZO_DIAS, situacaoPrazo, textoAtrasoChamado } from "@/lib/chamado-prazo";
@@ -127,7 +128,7 @@ function Painel() {
         </div>
       )}
 
-      {!me?.isGestor && !me?.isAdmin && <MinhaEscalaCard recolhivel />}
+      {!me?.isGestor && !me?.isAdmin && <><AdiantamentosAviso /><MinhaEscalaCard recolhivel /></>}
 
       {error ? (
         <ErrorState
