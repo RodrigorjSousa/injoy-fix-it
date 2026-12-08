@@ -19,6 +19,10 @@ export type Adiantamento = {
   observacoes: string | null;
   anexo_path: string | null;
   created_at: string;
+  /** Recibo assinado pelo trabalhador no app dele (null = aguardando assinatura). */
+  assinado_em?: string | null;
+  assinado_valor?: number | null;
+  assinatura_png?: string | null;
   /** Parcelas: registros do mesmo adiantamento dividido (null = sem parcelas). */
   grupo_id?: string | null;
   parcela?: number;
@@ -239,4 +243,59 @@ export function valorPorExtenso(valor: number): string {
   }
   if (cent) partes.push(`${ate999(cent)} ${cent === 1 ? "centavo" : "centavos"}`);
   return partes.length ? partes.join(" e ") : "zero reais";
+}
+
+/** Recibo de adiantamento ainda não assinado (e que ainda vale: não cancelado nem devolvido). */
+export const aguardandoAssinatura = (a: Pick<Adiantamento, "assinado_em" | "status">) =>
+  !a.assinado_em && a.status !== "cancelado" && a.status !== "devolvido";
+
+/** Parcelas do mesmo adiantamento (grupo) ou só ele; um recibo vale para o grupo todo. */
+export const grupoDoAdiantamento = (a: Adiantamento, todos: Adiantamento[]) =>
+  a.grupo_id ? todos.filter((x) => x.grupo_id === a.grupo_id && x.status !== "cancelado") : [a];
+
+/** Um item por recibo: parcelas do mesmo grupo viram uma linha só (a 1ª parcela representa o grupo). */
+export function recibosUnicos(lista: Adiantamento[]): Adiantamento[] {
+  const vistos = new Set<string>();
+  return lista
+    .filter((a) => a.status !== "cancelado")
+    .filter((a) => {
+      const k = a.grupo_id ?? a.id;
+      if (vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
+}
+
+/** Totais do que o trabalhador vê no app: adiantado no mês, a descontar e já descontado. */
+export function resumoDoTrabalhador(lista: Adiantamento[], mes: string) {
+  const ativos = lista.filter((a) => a.status !== "cancelado" && a.status !== "devolvido");
+  const soma = (xs: Adiantamento[]) => Math.round(xs.reduce((t, a) => t + Number(a.valor), 0) * 100) / 100;
+  return {
+    adiantadoNoMes: soma(ativos.filter((a) => a.data_adiantamento.slice(0, 7) === mes)),
+    aDescontar: soma(ativos.filter((a) => a.status === "aberto")),
+    jaDescontado: soma(ativos.filter((a) => a.status === "descontado")),
+    totalAdiantado: soma(ativos),
+  };
+}
+
+export async function carregarMeusAdiantamentos(): Promise<Adiantamento[]> {
+  const { data, error } = await supabase
+    .from("fin_adiantamentos" as never)
+    .select("*")
+    .order("data_adiantamento", { ascending: false });
+  if (error) {
+    if (/fin_adiantamentos/.test(error.message) && /does not exist|schema cache/i.test(error.message)) return [];
+    throw error;
+  }
+  return ((data ?? []) as unknown as Adiantamento[]).map((a) => ({ ...a, valor: Number(a.valor) }));
+}
+
+export async function assinarAdiantamento(id: string, assinaturaPng: string) {
+  const { data, error } = await supabase.rpc("fin_adiantamento_assinar", {
+    _id: id,
+    _assinatura: assinaturaPng,
+    _dispositivo: typeof navigator === "undefined" ? undefined : navigator.userAgent,
+  });
+  if (error) throw new Error(error.message);
+  return data as number;
 }

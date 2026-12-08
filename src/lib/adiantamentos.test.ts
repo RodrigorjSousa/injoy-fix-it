@@ -114,3 +114,22 @@ describe("parcelas", () => {
     expect(r.futuros.map((x) => x.id)).toEqual(["p2"]);
   });
 });
+
+import { aguardandoAssinatura, recibosUnicos, resumoDoTrabalhador, type Adiantamento } from "./adiantamentos";
+describe("recibo assinado do adiantamento", () => {
+  const base = { funcionario_id: "f", pessoa_nome: "Ana", unidade: "Botafogo", forma_pagamento: "pix", descontado_lancamento_id: null, descontado_em: null, observacoes: null, anexo_path: null, created_at: "" } as const;
+  const mk = (o: Partial<Adiantamento>): Adiantamento => ({ ...base, id: "x", valor: 100, data_adiantamento: "2026-12-05", status: "aberto", ...o }) as Adiantamento;
+  it("parcelas do mesmo grupo viram um recibo só", () => {
+    const l = [mk({ id: "1", grupo_id: "g" }), mk({ id: "2", grupo_id: "g" }), mk({ id: "3" })];
+    expect(recibosUnicos(l)).toHaveLength(2);
+  });
+  it("aguarda assinatura só enquanto vale", () => {
+    expect(aguardandoAssinatura(mk({}))).toBe(true);
+    expect(aguardandoAssinatura(mk({ assinado_em: "2026-12-06T10:00:00Z" }))).toBe(false);
+    expect(aguardandoAssinatura(mk({ status: "cancelado" }))).toBe(false);
+  });
+  it("resumo: adiantado no mês, a descontar e já descontado", () => {
+    const r = resumoDoTrabalhador([mk({ valor: 200 }), mk({ valor: 50, status: "descontado", data_adiantamento: "2026-11-10" }), mk({ valor: 30, status: "cancelado" })], "2026-12");
+    expect(r).toMatchObject({ adiantadoNoMes: 200, aDescontar: 200, jaDescontado: 50, totalAdiantado: 250 });
+  });
+});
