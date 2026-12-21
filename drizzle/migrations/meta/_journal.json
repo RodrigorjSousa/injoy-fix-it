@@ -792,6 +792,13 @@
       "when": 1796739733364,
       "tag": "0112_aplicar_0113_adiantamento_recibo_assinatura",
       "breakpoints": true
+    },
+    {
+      "idx": 113,
+      "version": "7",
+      "when": 1797889182735,
+      "tag": "0113_aplicar_0114_rede_tecnico",
+      "breakpoints": true
     }
   ]
 }

@@ -4303,6 +4303,139 @@ export type Database = {
         }
         Relationships: []
       }
+      rede_dispositivos: {
+        Row: {
+          ativo: boolean
+          atualizado_em: string
+          criado_em: string
+          id: string
+          ip: unknown
+          mac: string | null
+          nome: string
+          observacao: string | null
+          tipo: string
+          unidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          ip?: unknown
+          mac?: string | null
+          nome: string
+          observacao?: string | null
+          tipo?: string
+          unidade: string
+        }
+        Update: {
+          ativo?: boolean
+          atualizado_em?: string
+          criado_em?: string
+          id?: string
+          ip?: unknown
+          mac?: string | null
+          nome?: string
+          observacao?: string | null
+          tipo?: string
+          unidade?: string
+        }
+        Relationships: []
+      }
+      rede_link_eventos: {
+        Row: {
+          de: string | null
+          duracao_s: number | null
+          em: string
+          id: number
+          latencia_ms: number | null
+          operadora: string
+          para: string
+          perda_pct: number | null
+          porta: string
+          unidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          de?: string | null
+          duracao_s?: number | null
+          em?: string
+          id?: never
+          latencia_ms?: number | null
+          operadora: string
+          para: string
+          perda_pct?: number | null
+          porta: string
+          unidade: string
+        }
+        Update: {
+          de?: string | null
+          duracao_s?: number | null
+          em?: string
+          id?: never
+          latencia_ms?: number | null
+          operadora?: string
+          para?: string
+          perda_pct?: number | null
+          porta?: string
+          unidade?: string
+        }
+        Relationships: []
+      }
+      rede_links_config: {
+        Row: {
+          atualizado_em: string
+          contratada_mbps: number | null
+          operadora: string
+          porta: string
+          unidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          contratada_mbps?: number | null
+          operadora: string
+          porta: string
+          unidade: string
+        }
+        Update: {
+          atualizado_em?: string
+          contratada_mbps?: number | null
+          operadora?: string
+          porta?: string
+          unidade?: string
+        }
+        Relationships: []
+      }
+      rede_links_estado: {
+        Row: {
+          atualizado_em: string
+          desde: string
+          operadora: string
+          porta: string
+          situacao: string
+          unidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          desde?: string
+          operadora: string
+          porta: string
+          situacao: string
+          unidade: string
+        }
+        Update: {
+          atualizado_em?: string
+          desde?: string
+          operadora?: string
+          porta?: string
+          situacao?: string
+          unidade?: string
+        }
+        Relationships: []
+      }
       registro_ponto_pontomais: {
         Row: {
           almoco_retorno: string | null
