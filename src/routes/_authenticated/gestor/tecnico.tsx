@@ -489,7 +489,7 @@ function ConfigLinkDialog({
             <Input
               value={operadora}
               onChange={(e) => setOperadora(e.target.value)}
-              placeholder="Claro, Vivo…"
+              placeholder="Claro, Oi (Neo)…"
             />
           </div>
           <div>

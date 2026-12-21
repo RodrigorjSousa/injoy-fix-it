@@ -7,7 +7,7 @@ export type SituacaoLink = "ok" | "instavel" | "fora" | "sem_dados";
 export type LinkWan = {
   /** Nome da porta no Omada (ex.: "WAN1", "SFP WAN/LAN1"). É a chave do link. */
   porta: string;
-  /** Operadora configurada na tela (ex.: Claro, Vivo); cai para o ISP do Omada ou a porta. */
+  /** Operadora configurada na tela (ex.: Claro, Oi); cai para o ISP do Omada ou a porta. */
   operadora: string;
   /** Cabo ligado na porta. */
   cabo: boolean;
