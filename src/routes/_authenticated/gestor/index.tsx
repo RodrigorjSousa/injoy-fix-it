@@ -31,6 +31,7 @@ import {
   CreditCard,
   MessageCircle,
   History,
+  Network,
 } from "lucide-react";
 import { BlocoPendencias } from "@/components/dashboard/bloco-pendencias";
 import { BlocoChamadosAtrasados } from "@/components/dashboard/bloco-chamados-atrasados";
@@ -76,6 +77,7 @@ type HubPath =
   | "/gestor/ponto"
   | "/gestor/disciplinar"
   | "/gestor/totem"
+  | "/gestor/tecnico"
   | "/gestor/tarefas-extras"
   | "/recepcao"
   | "/reservas"
@@ -102,6 +104,7 @@ const sections: { title: string; items: HubItem[] }[] = [
   {
     title: "Operação",
     items: [
+      { label: "TÉCNICO", description: "Rede ao vivo: links Claro/Vivo, velocidade, câmeras, APs e aparelhos", to: "/gestor/tecnico", icon: Network, tone: "bg-cyan-800" },
       { label: "Painel de Gestão", description: "Indicadores e visão diária", to: "/gestao", icon: BarChart3, tone: "bg-blue-600" },
       { label: "Painel de Chamados", description: "Chamados: a fazer, fazendo e feito", to: "/painel", icon: LayoutGrid, tone: "bg-red-600" },
       { label: "Serviços", description: "Catálogo de serviços e chamados por categoria", to: "/servicos", icon: Wrench, tone: "bg-orange-600" },

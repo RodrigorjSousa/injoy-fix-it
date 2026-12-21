@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sendWebPush, type PushSubscriptionRow } from "@/lib/push-sender.server";
 import { duracaoChamado } from "@/lib/chamado-tempo";
+import { duracaoCurta } from "@/lib/rede/rede-tecnico";
 import { juntar, usuariosDaRecepcao, usuariosDasCamareiras } from "@/lib/push-destinatarios";
 
 type EventKind =
@@ -26,7 +27,8 @@ type EventKind =
   | "ponto_lembrete_saida"
   | "reservas_cobranca"
   | "recado_gestor"
-  | "arrumacao_refazer";
+  | "arrumacao_refazer"
+  | "rede_link";
 type Body = { event: EventKind; data: Record<string, unknown> };
 
 function buildNotification(evt: Body): {
@@ -69,6 +71,21 @@ function buildNotification(evt: Body): {
         url: d.id ? `/chamados/${d.id}` : "/painel",
         tag: `chamado-atrasado-${d.id}`,
         urgente: true,
+      };
+    }
+    case "rede_link": {
+      const caiu = d.para === "fora";
+      const dur = typeof d.duracao_s === "number" ? duracaoCurta(d.duracao_s) : null;
+      return {
+        title: caiu
+          ? `🔴 Internet: link ${d.operadora ?? d.porta} caiu${d.unidade ? ` · ${d.unidade}` : ""}`
+          : `🟢 Internet: link ${d.operadora ?? d.porta} voltou${d.unidade ? ` · ${d.unidade}` : ""}`,
+        body: caiu
+          ? `A porta ${d.porta} do balanceador ficou sem internet. Veja em Técnico como está o outro link.`
+          : `Ficou fora${dur ? ` por ${dur}` : ""}. Veja o histórico em Técnico.`,
+        url: "/gestor/tecnico",
+        tag: `rede-link-${d.unidade}-${d.porta}`,
+        urgente: caiu,
       };
     }
     case "teste":
@@ -392,6 +409,7 @@ async function targetsForEvent(evt: Body): Promise<string[]> {
     case "troca_turno":
       return juntar(await recepcao(), await byRoles(["admin", "gestor"]));
     case "purchase_request":
+    case "rede_link":
       return byRoles(["admin", "gestor"]);
     case "finance_due":
     case "previsao_carga":
