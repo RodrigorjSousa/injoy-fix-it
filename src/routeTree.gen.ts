@@ -58,6 +58,7 @@ import { Route as AuthenticatedGestorPrevisaoCargaRouteImport } from './routes/_
 import { Route as AuthenticatedGestorQualidadeArrumacaoRouteImport } from './routes/_authenticated/gestor/qualidade-arrumacao'
 import { Route as AuthenticatedGestorRendimentoRouteImport } from './routes/_authenticated/gestor/rendimento'
 import { Route as AuthenticatedGestorTarefasExtrasRouteImport } from './routes/_authenticated/gestor/tarefas-extras'
+import { Route as AuthenticatedGestorTecnicoRouteImport } from './routes/_authenticated/gestor/tecnico'
 import { Route as AuthenticatedGestorTotemRouteImport } from './routes/_authenticated/gestor/totem'
 import { Route as AuthenticatedGestorWhatsappRouteImport } from './routes/_authenticated/gestor/whatsapp'
 import { Route as ApiPublicBonusMetaRouteImport } from './routes/api/public/bonus-meta'
@@ -65,6 +66,7 @@ import { Route as ApiPublicCloudbedsWebhookRouteImport } from './routes/api/publ
 import { Route as ApiPublicPagarmeWebhookRouteImport } from './routes/api/public/pagarme-webhook'
 import { Route as ApiPublicPrevisaoCargaRouteImport } from './routes/api/public/previsao-carga'
 import { Route as ApiPublicPushDispatcherRouteImport } from './routes/api/public/push-dispatcher'
+import { Route as ApiPublicRedeMonitorRouteImport } from './routes/api/public/rede-monitor'
 import { Route as ApiPublicReservasCobrancaRouteImport } from './routes/api/public/reservas-cobranca'
 import { Route as ApiPublicSenhaPortoesRouteImport } from './routes/api/public/senha-portoes'
 import { Route as ApiPublicStripeWebhookRouteImport } from './routes/api/public/stripe-webhook'
@@ -343,6 +345,12 @@ const AuthenticatedGestorTarefasExtrasRoute =
     path: '/tarefas-extras',
     getParentRoute: () => AuthenticatedGestorRouteRoute,
   } as any)
+const AuthenticatedGestorTecnicoRoute =
+  AuthenticatedGestorTecnicoRouteImport.update({
+    id: '/tecnico',
+    path: '/tecnico',
+    getParentRoute: () => AuthenticatedGestorRouteRoute,
+  } as any)
 const AuthenticatedGestorTotemRoute =
   AuthenticatedGestorTotemRouteImport.update({
     id: '/totem',
@@ -379,6 +387,11 @@ const ApiPublicPrevisaoCargaRoute = ApiPublicPrevisaoCargaRouteImport.update({
 const ApiPublicPushDispatcherRoute = ApiPublicPushDispatcherRouteImport.update({
   id: '/api/public/push-dispatcher',
   path: '/api/public/push-dispatcher',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRedeMonitorRoute = ApiPublicRedeMonitorRouteImport.update({
+  id: '/api/public/rede-monitor',
+  path: '/api/public/rede-monitor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicReservasCobrancaRoute =
@@ -463,6 +476,7 @@ export interface FileRoutesByFullPath {
   '/gestor/qualidade-arrumacao': typeof AuthenticatedGestorQualidadeArrumacaoRoute
   '/gestor/rendimento': typeof AuthenticatedGestorRendimentoRoute
   '/gestor/tarefas-extras': typeof AuthenticatedGestorTarefasExtrasRoute
+  '/gestor/tecnico': typeof AuthenticatedGestorTecnicoRoute
   '/gestor/totem': typeof AuthenticatedGestorTotemRoute
   '/gestor/whatsapp': typeof AuthenticatedGestorWhatsappRoute
   '/api/public/bonus-meta': typeof ApiPublicBonusMetaRoute
@@ -470,6 +484,7 @@ export interface FileRoutesByFullPath {
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
   '/api/public/previsao-carga': typeof ApiPublicPrevisaoCargaRoute
   '/api/public/push-dispatcher': typeof ApiPublicPushDispatcherRoute
+  '/api/public/rede-monitor': typeof ApiPublicRedeMonitorRoute
   '/api/public/reservas-cobranca': typeof ApiPublicReservasCobrancaRoute
   '/api/public/senha-portoes': typeof ApiPublicSenhaPortoesRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
@@ -524,6 +539,7 @@ export interface FileRoutesByTo {
   '/gestor/qualidade-arrumacao': typeof AuthenticatedGestorQualidadeArrumacaoRoute
   '/gestor/rendimento': typeof AuthenticatedGestorRendimentoRoute
   '/gestor/tarefas-extras': typeof AuthenticatedGestorTarefasExtrasRoute
+  '/gestor/tecnico': typeof AuthenticatedGestorTecnicoRoute
   '/gestor/totem': typeof AuthenticatedGestorTotemRoute
   '/gestor/whatsapp': typeof AuthenticatedGestorWhatsappRoute
   '/api/public/bonus-meta': typeof ApiPublicBonusMetaRoute
@@ -531,6 +547,7 @@ export interface FileRoutesByTo {
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
   '/api/public/previsao-carga': typeof ApiPublicPrevisaoCargaRoute
   '/api/public/push-dispatcher': typeof ApiPublicPushDispatcherRoute
+  '/api/public/rede-monitor': typeof ApiPublicRedeMonitorRoute
   '/api/public/reservas-cobranca': typeof ApiPublicReservasCobrancaRoute
   '/api/public/senha-portoes': typeof ApiPublicSenhaPortoesRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
@@ -589,6 +606,7 @@ export interface FileRoutesById {
   '/_authenticated/gestor/qualidade-arrumacao': typeof AuthenticatedGestorQualidadeArrumacaoRoute
   '/_authenticated/gestor/rendimento': typeof AuthenticatedGestorRendimentoRoute
   '/_authenticated/gestor/tarefas-extras': typeof AuthenticatedGestorTarefasExtrasRoute
+  '/_authenticated/gestor/tecnico': typeof AuthenticatedGestorTecnicoRoute
   '/_authenticated/gestor/totem': typeof AuthenticatedGestorTotemRoute
   '/_authenticated/gestor/whatsapp': typeof AuthenticatedGestorWhatsappRoute
   '/api/public/bonus-meta': typeof ApiPublicBonusMetaRoute
@@ -596,6 +614,7 @@ export interface FileRoutesById {
   '/api/public/pagarme-webhook': typeof ApiPublicPagarmeWebhookRoute
   '/api/public/previsao-carga': typeof ApiPublicPrevisaoCargaRoute
   '/api/public/push-dispatcher': typeof ApiPublicPushDispatcherRoute
+  '/api/public/rede-monitor': typeof ApiPublicRedeMonitorRoute
   '/api/public/reservas-cobranca': typeof ApiPublicReservasCobrancaRoute
   '/api/public/senha-portoes': typeof ApiPublicSenhaPortoesRoute
   '/api/public/stripe-webhook': typeof ApiPublicStripeWebhookRoute
@@ -654,6 +673,7 @@ export interface FileRouteTypes {
     | '/gestor/qualidade-arrumacao'
     | '/gestor/rendimento'
     | '/gestor/tarefas-extras'
+    | '/gestor/tecnico'
     | '/gestor/totem'
     | '/gestor/whatsapp'
     | '/api/public/bonus-meta'
@@ -661,6 +681,7 @@ export interface FileRouteTypes {
     | '/api/public/pagarme-webhook'
     | '/api/public/previsao-carga'
     | '/api/public/push-dispatcher'
+    | '/api/public/rede-monitor'
     | '/api/public/reservas-cobranca'
     | '/api/public/senha-portoes'
     | '/api/public/stripe-webhook'
@@ -715,6 +736,7 @@ export interface FileRouteTypes {
     | '/gestor/qualidade-arrumacao'
     | '/gestor/rendimento'
     | '/gestor/tarefas-extras'
+    | '/gestor/tecnico'
     | '/gestor/totem'
     | '/gestor/whatsapp'
     | '/api/public/bonus-meta'
@@ -722,6 +744,7 @@ export interface FileRouteTypes {
     | '/api/public/pagarme-webhook'
     | '/api/public/previsao-carga'
     | '/api/public/push-dispatcher'
+    | '/api/public/rede-monitor'
     | '/api/public/reservas-cobranca'
     | '/api/public/senha-portoes'
     | '/api/public/stripe-webhook'
@@ -779,6 +802,7 @@ export interface FileRouteTypes {
     | '/_authenticated/gestor/qualidade-arrumacao'
     | '/_authenticated/gestor/rendimento'
     | '/_authenticated/gestor/tarefas-extras'
+    | '/_authenticated/gestor/tecnico'
     | '/_authenticated/gestor/totem'
     | '/_authenticated/gestor/whatsapp'
     | '/api/public/bonus-meta'
@@ -786,6 +810,7 @@ export interface FileRouteTypes {
     | '/api/public/pagarme-webhook'
     | '/api/public/previsao-carga'
     | '/api/public/push-dispatcher'
+    | '/api/public/rede-monitor'
     | '/api/public/reservas-cobranca'
     | '/api/public/senha-portoes'
     | '/api/public/stripe-webhook'
@@ -805,6 +830,7 @@ export interface RootRouteChildren {
   ApiPublicPagarmeWebhookRoute: typeof ApiPublicPagarmeWebhookRoute
   ApiPublicPrevisaoCargaRoute: typeof ApiPublicPrevisaoCargaRoute
   ApiPublicPushDispatcherRoute: typeof ApiPublicPushDispatcherRoute
+  ApiPublicRedeMonitorRoute: typeof ApiPublicRedeMonitorRoute
   ApiPublicReservasCobrancaRoute: typeof ApiPublicReservasCobrancaRoute
   ApiPublicSenhaPortoesRoute: typeof ApiPublicSenhaPortoesRoute
   ApiPublicStripeWebhookRoute: typeof ApiPublicStripeWebhookRoute
@@ -1158,6 +1184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGestorTarefasExtrasRouteImport
       parentRoute: typeof AuthenticatedGestorRouteRoute
     }
+    '/_authenticated/gestor/tecnico': {
+      id: '/_authenticated/gestor/tecnico'
+      path: '/tecnico'
+      fullPath: '/gestor/tecnico'
+      preLoaderRoute: typeof AuthenticatedGestorTecnicoRouteImport
+      parentRoute: typeof AuthenticatedGestorRouteRoute
+    }
     '/_authenticated/gestor/totem': {
       id: '/_authenticated/gestor/totem'
       path: '/totem'
@@ -1205,6 +1238,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/push-dispatcher'
       fullPath: '/api/public/push-dispatcher'
       preLoaderRoute: typeof ApiPublicPushDispatcherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/rede-monitor': {
+      id: '/api/public/rede-monitor'
+      path: '/api/public/rede-monitor'
+      fullPath: '/api/public/rede-monitor'
+      preLoaderRoute: typeof ApiPublicRedeMonitorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/reservas-cobranca': {
@@ -1262,6 +1302,7 @@ interface AuthenticatedGestorRouteRouteChildren {
   AuthenticatedGestorQualidadeArrumacaoRoute: typeof AuthenticatedGestorQualidadeArrumacaoRoute
   AuthenticatedGestorRendimentoRoute: typeof AuthenticatedGestorRendimentoRoute
   AuthenticatedGestorTarefasExtrasRoute: typeof AuthenticatedGestorTarefasExtrasRoute
+  AuthenticatedGestorTecnicoRoute: typeof AuthenticatedGestorTecnicoRoute
   AuthenticatedGestorTotemRoute: typeof AuthenticatedGestorTotemRoute
   AuthenticatedGestorWhatsappRoute: typeof AuthenticatedGestorWhatsappRoute
   AuthenticatedGestorIndexRoute: typeof AuthenticatedGestorIndexRoute
@@ -1282,6 +1323,7 @@ const AuthenticatedGestorRouteRouteChildren: AuthenticatedGestorRouteRouteChildr
     AuthenticatedGestorRendimentoRoute: AuthenticatedGestorRendimentoRoute,
     AuthenticatedGestorTarefasExtrasRoute:
       AuthenticatedGestorTarefasExtrasRoute,
+    AuthenticatedGestorTecnicoRoute: AuthenticatedGestorTecnicoRoute,
     AuthenticatedGestorTotemRoute: AuthenticatedGestorTotemRoute,
     AuthenticatedGestorWhatsappRoute: AuthenticatedGestorWhatsappRoute,
     AuthenticatedGestorIndexRoute: AuthenticatedGestorIndexRoute,
@@ -1389,6 +1431,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPagarmeWebhookRoute: ApiPublicPagarmeWebhookRoute,
   ApiPublicPrevisaoCargaRoute: ApiPublicPrevisaoCargaRoute,
   ApiPublicPushDispatcherRoute: ApiPublicPushDispatcherRoute,
+  ApiPublicRedeMonitorRoute: ApiPublicRedeMonitorRoute,
   ApiPublicReservasCobrancaRoute: ApiPublicReservasCobrancaRoute,
   ApiPublicSenhaPortoesRoute: ApiPublicSenhaPortoesRoute,
   ApiPublicStripeWebhookRoute: ApiPublicStripeWebhookRoute,

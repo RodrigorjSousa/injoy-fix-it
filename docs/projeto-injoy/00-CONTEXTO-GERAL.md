@@ -199,6 +199,18 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
   Só gestor/admin lê. Dias antes da 0110 não têm a tela guardada (recados e serviços sim).
   Regras puras: `src/lib/historico-camareiras.ts` (+ teste).
 
+- **TÉCNICO (rede)** (`/gestor/tecnico`, migrações 0114–0115, 21/12/2026): só gestor/admin. Rede da unidade ao vivo
+  (atualiza a cada 10 s) lida da **Open API do Omada** (ER605): cada link WAN (operadora e velocidade contratada
+  configuradas na tela em `rede_links_config`; no ar / instável ≥150 ms ou ≥3% perda / FORA; latência, perda,
+  download/upload agora em Mbps), aparelhos conectados (clientes + tabela ARP do ER605) e **dispositivos fixos**
+  (`rede_dispositivos`: câmeras, NVR, APs, Zigbee, impressora, tablets; IP/MAC únicos por unidade; avisa IP diferente do
+  fixo e conflito de IP). Histórico de quedas: cron `rede-monitor` a cada minuto → `/api/public/rede-monitor` grava
+  `rede_links_estado` + `rede_link_eventos`; caiu/voltou manda push `rede_link` a gestor/admin (instável não avisa).
+  Falha do Omada não vira queda falsa. Segredos no Lovable: `OMADA_API_URL`, `OMADA_ID`, `OMADA_CLIENT_ID`,
+  `OMADA_CLIENT_SECRET` (aplicação Open API modo Client, papel Viewer) e opcional `OMADA_SITE_BOTAFOGO`/`OMADA_SITE_IPANEMA`
+  (nome do site; padrão = nome da unidade). Limite: APs Intelbras não são Omada, então não há sinal Wi-Fi por aparelho
+  (só "online" pelo IP/MAC). Regras em `src/lib/rede/rede-tecnico.ts` (+ teste); cliente Omada em `src/lib/rede/omada.server.ts`.
+
 - Lavanderia: conta corrente de peças por talão Clean Soft, com foto obrigatória e fechamento mensal (0043–0044)
   — ver `03-lavanderia.md`.
 
